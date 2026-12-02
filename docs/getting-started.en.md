@@ -73,5 +73,3 @@ See the resource requirements for [ESMFold2](../modules/folding/TOOL.md), [ESM3]
 | Representations | [ESMC output](../modules/esmc/FORMAT.md) |
 | Filtering and organization | [Metric analysis](../modules/metric_analysis/FORMAT.md), [candidate collections](../modules/collection/FORMAT.md), and [filtering](../modules/filtering/FORMAT.md) |
 | Format conversion | [3D structure conversion](../modules/structure_conversion/FORMAT.md) |
-
-The [structure comparison samples](research/real_comparisons/README.md) include coordinates and recorded alignments.

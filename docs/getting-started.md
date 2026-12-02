@@ -73,5 +73,3 @@ uv sync --locked --extra providers
 | 表征 | [ESMC 输出](../modules/esmc/FORMAT.md) |
 | 筛选与整理 | [指标分析](../modules/metric_analysis/FORMAT.md)、[候选集合](../modules/collection/FORMAT.md)、[筛选](../modules/filtering/FORMAT.md) |
 | 格式转换 | [三维结构转换](../modules/structure_conversion/FORMAT.md) |
-
-结构比较使用的研究样本见[结构与叠合记录](research/real_comparisons/README.md)。

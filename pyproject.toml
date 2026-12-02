@@ -48,7 +48,4 @@ include = ["core", "core.*", "modules", "modules.*", "protein_workbench_public",
 
 [tool.setuptools.package-data]
 "*" = ["ui.js", "FORMAT.md", "TOOL.md", "THIRD_PARTY.md"]
-"modules.folding" = ["sample/sequence.json"]
-"modules.structure_comparison" = ["sample/*.json", "sample/*.pdb", "sample/*.cif"]
-"modules.structure_conversion" = ["sample/*.json", "sample/*.pdb"]
 protein_workbench_public = ["module_ui/package.json", "module_ui/index.d.ts", "resources/tutorial/*.json"]
