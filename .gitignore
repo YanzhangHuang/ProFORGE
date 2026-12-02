@@ -20,3 +20,4 @@ remote/
 /test-archives/
 .env
 .env.local
+/repositories/soluprot-next/
