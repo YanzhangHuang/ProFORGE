@@ -4,7 +4,7 @@ Add **Evaluate solubility**, bind an existing `workbench.sequence` package to it
 
 ## Deployment settings
 
-Configure existing resources in the application's module settings. The module does not download tools, models or computing environments.
+Configure existing resources in the application's module settings or via environment variables / `.env` (see [`.env.example`](../../.env.example)). The module does not download tools, models or computing environments.
 
 | Setting | Resource |
 | --- | --- |

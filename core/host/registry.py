@@ -159,6 +159,8 @@ def validate(module):
     _json_text(module.settings)
     if not isinstance(module.settings, dict):
         raise ValueError("settings declaration must be an object")
+    from .settings import validate_settings_schema
+    validate_settings_schema(module.settings, display_text)
     if module.ui is not None and (not isinstance(module.ui, str) or not Path(module.ui).is_absolute() or not Path(module.ui).is_file()):
         raise ValueError("UI entry must name an existing absolute file")
     interaction_ids = set()

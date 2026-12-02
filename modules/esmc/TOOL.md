@@ -7,14 +7,14 @@ tool. Node parameters select `embedding`, `logits` or `both` (default `both`) an
 saved `float32` or `float16` (default `float32`). Inspect saved numeric pages in
 `ESMC numeric values`; use package ZIP export for all values and parameters.
 
-Environment configuration belongs in the ESMC module settings:
+Environment configuration uses shared settings and module settings (with `.env` / environment-variable fallback):
 
 | Setting | Use |
 | --- | --- |
-| `model_path` | Existing local Hugging Face ESMC checkpoint directory |
-| `device` | Explicit local `cpu`, `mps` or `cuda`; default `cpu` |
-| `token` | Biohub credential, stored as a secret setting |
-| `service_url` | Biohub service URL; default `https://biohub.ai` |
+| `model_path` | Existing local Hugging Face ESMC checkpoint directory (`ESMC_MODEL_PATH`) |
+| `device` | Explicit local `cpu`, `mps` or `cuda`; inherits shared `local_runtime` (`PROFORGE_DEVICE`), default `cpu` |
+| `token` | Shared **Biohub** credential (`ESM_API_KEY`), redacted on read |
+| `service_url` | Shared **Biohub** service URL (`BIOHUB_SERVICE_URL`); default `https://biohub.ai` |
 
 `workbench.esmc.local` uses the fixed esm native `EsmcForMaskedLM` loader with
 `local_files_only=True` and the configured device at allocation time. It applies

@@ -47,15 +47,14 @@ flowchart LR
 ```bash
 git clone https://github.com/YanzhangHuang/ProFORGE.git
 cd ProFORGE
-uv sync --locked
+uv sync --locked --extra providers   # 仅需画布/编辑/比较而暂不装模型 SDK 时可用 `uv sync --locked`
 npm ci --prefix webui
 ```
 
-启动后端：
+启动后端（数据目录默认为 `~/.local/share/proforge`，需要自定义时可设置 `PROTEIN_WORKBENCH_DATA_ROOT`）：
 
 ```bash
-PROTEIN_WORKBENCH_DATA_ROOT="$HOME/.local/share/protein-workbench" \
-  .venv/bin/protein-workbench-server --host 127.0.0.1 --port 8000
+.venv/bin/protein-workbench-server --host 127.0.0.1 --port 8000
 ```
 
 另开终端，在同一仓库启动前端：
@@ -66,12 +65,20 @@ npm --prefix webui run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 打开 **[http://127.0.0.1:5173](http://127.0.0.1:5173)**。
 
+### 配置模型与 API Key
+
+ProFORGE 不会自动下载模型权重。你可以在**应用内**（左上角项目菜单 → **模块管理** → **共享服务与环境设置** / 各模块设置）填写，也可以通过**环境变量或 `.env`**（复制 [`.env.example`](.env.example) 为 `.env` 后启动后端）配置。生效优先级统一为：**应用内保存值 > 环境变量（Shell > `.env`） > 默认值**。
+
+- **最快跑通（Biohub API — ESMFold2、ESM3、ESMC）**：在 `.env` 中设置 `ESM_API_KEY`，或在界面**共享服务与环境设置 → Biohub 服务**中填写一次，三个模块自动共用同一凭据与服务地址。
+- **本地模型与工具（ESMFold2、ESM3、ESMC、SimpleFold、ProteinMPNN、SoluProt / Protein-Sol）**：在**共享服务与环境设置 → 本地运行环境（默认）**（或 `.env` 中的 `PROFORGE_PYTHON`、`PROFORGE_DEVICE`）配置默认环境，再填写各模型路径；详细字段与权重来源见[首次使用与工具配置](docs/getting-started.md)。
+- **零模型配置即可使用**：序列/结构导入、Protein Studio 编辑、TM-align 结构比较、指标分析、筛选与集合操作均无需 API Key 或本地权重。
+
 1. 应用默认打开一个带序列输入的**结构预测教学示例**。
 2. 按[首次使用与工具配置](docs/getting-started.md)安装计算依赖，选择 Biohub 或本地工具并填写模块设置。
 3. 点击顶栏的**保存**，将教学示例保存为自己的项目。
 4. 点击**运行**，从节点或顶栏的**结果**查看输出。
 
-编辑与查看可先行使用；模型计算需要对应的依赖、服务凭据或本地权重。界面右上角可切换语言。
+界面右上角可切换语言。
 
 ## 扩展工作台
 

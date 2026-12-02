@@ -79,7 +79,7 @@ class Interactions:
         except BaseException:
             self.host.discard_workdir(runtime.workdir)
             raise
-        session = Session(project, declaration, Call(packages, parameters, record['settings']), runtime)
+        session = Session(project, declaration, Call(packages, parameters, self.host.resolve_settings(record)), runtime)
         runtime._cancel = session.cancel.is_set
         token = uuid4().hex
         with self.lock:

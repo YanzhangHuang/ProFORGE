@@ -18,3 +18,5 @@ __pycache__/
 remote/
 /.models
 /test-archives/
+.env
+.env.local

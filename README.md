@@ -47,15 +47,14 @@ You need **Python 3.12, uv, Node.js 22.15+ and npm**. Run these macOS / Linux co
 ```bash
 git clone https://github.com/YanzhangHuang/ProFORGE.git
 cd ProFORGE
-uv sync --locked
+uv sync --locked --extra providers   # or `uv sync --locked` for canvas/editing/comparison without model SDKs
 npm ci --prefix webui
 ```
 
-Start the backend:
+Start the backend (data defaults to `~/.local/share/proforge`; set `PROTEIN_WORKBENCH_DATA_ROOT` to override):
 
 ```bash
-PROTEIN_WORKBENCH_DATA_ROOT="$HOME/.local/share/protein-workbench" \
-  .venv/bin/protein-workbench-server --host 127.0.0.1 --port 8000
+.venv/bin/protein-workbench-server --host 127.0.0.1 --port 8000
 ```
 
 In a second terminal, start the frontend from the same repository:
@@ -66,12 +65,20 @@ npm --prefix webui run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 Open **[http://127.0.0.1:5173](http://127.0.0.1:5173)**.
 
+### Configure models and API keys
+
+ProFORGE never downloads model weights automatically. Configure credentials and local paths either **in the app** (top-left project menu → **Modules** → **Shared settings** / per-module settings) or via **environment variables / `.env`** (copy [`.env.example`](.env.example) to `.env` before starting the backend). Resolution priority is **In-app saved settings > Environment variables (shell > `.env`) > Defaults**.
+
+- **Fastest start (Biohub API — ESMFold2, ESM3, ESMC)**: set `ESM_API_KEY` in `.env` (or enter it once under **Shared settings → Biohub** in the UI). All three modules share the same credential and service URL.
+- **Local models & tools (ESMFold2, ESM3, ESMC, SimpleFold, ProteinMPNN, SoluProt / Protein-Sol)**: set shared defaults (`PROFORGE_PYTHON`, `PROFORGE_DEVICE`) in **Shared settings → Local runtime defaults** (or `.env`), then configure each model's local paths. See [Getting started and tool configuration](docs/getting-started.en.md) for required files and upstream weight sources.
+- **Zero-model features**: importing sequences/structures, editing in Protein Studio, TM-align comparison, metric analysis, filtering and collections work immediately without any API key or local weights.
+
 1. The app opens a **structure prediction example** with a sequence input.
 2. Follow [First use and tool setup](docs/getting-started.en.md) to install computation dependencies, choose Biohub or a local tool, and configure its module.
 3. Click **Save** in the top bar to create your own project from the example.
 4. Click **Run**, then open **Results** from a node or the top bar.
 
-You can start editing and viewing data before configuring model inference. Computation requires the relevant dependencies, service credentials or local weights. Use the language selector in the top bar to change the interface language.
+Use the language selector in the top bar to switch between English and Chinese.
 
 ## Extend the workbench
 

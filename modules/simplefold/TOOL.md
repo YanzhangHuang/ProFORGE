@@ -8,7 +8,7 @@ Parameters follow the upstream CLI: `simplefold_model` (`simplefold_100M`, `simp
 
 Optional pLDDT loads the 1.6B latent model and confidence head and exports their actual residue values on the prediction format's 0–1 scale. Without pLDDT, confidence is omitted; the upstream structure writer's default B-factor is never interpreted as confidence. SimpleFold supplies no pTM. Both prediction and confidence Adapters acquire the [shared model resource lock](../../docs/local-models.md); do not wrap calls in another runner.
 
-Required deployment paths are `model_path`, `esm2_source`, `esm2_checkpoint` (with its adjacent contact regression checkpoint), and `ccd_path`. `python` selects an existing interpreter with pinned dependencies. Missing files, unsupported parameters and upstream failures stop the prediction with a diagnostic.
+Required deployment paths are `model_path` (`SIMPLEFOLD_MODEL_PATH`), `esm2_source` (`SIMPLEFOLD_ESM2_SOURCE`), `esm2_checkpoint` (`SIMPLEFOLD_ESM2_CHECKPOINT`, with its adjacent contact regression checkpoint), and `ccd_path` (`SIMPLEFOLD_CCD_PATH`). `python` selects an existing interpreter with pinned dependencies (inherits shared `local_runtime` / `PROFORGE_PYTHON`). Missing files, unsupported parameters and upstream failures stop the prediction with a diagnostic.
 
 ## Existing-geometry confidence
 

@@ -11,10 +11,10 @@ and select the actual chain. Empty selection works only for the same
 single chain in every sample. The result viewer can add a converter for its
 explicitly selected package; full conversion rules are in [generation formats](../generation/FORMAT.md).
 
-Deployment settings are `source` (existing ProteinMPNN directory containing
-`protein_mpnn_utils.py`), `weights` (existing root containing
-`vanilla_model_weights` and/or `soluble_model_weights`), `python` (existing Python
-with PyTorch, NumPy and Gemmi), and `device` (`cpu`, `cuda` or `mps`). No assets or
+Deployment settings are `source` (`PROTEINMPNN_SOURCE`, existing ProteinMPNN directory containing
+`protein_mpnn_utils.py`), `weights` (`PROTEINMPNN_WEIGHTS`, existing root containing
+`vanilla_model_weights` and/or `soluble_model_weights`), `python` (inherits shared `local_runtime` / `PROFORGE_PYTHON`, existing Python
+with PyTorch, NumPy and Gemmi), and `device` (inherits shared `local_runtime` / `PROFORGE_DEVICE`, `cpu`, `cuda` or `mps`). No assets or
 environments are downloaded. The native worker uses the [shared machine lock](../../docs/local-models.md);
 do not wrap this Adapter in a second lease. Cancellation terminates the supervised process group.
 

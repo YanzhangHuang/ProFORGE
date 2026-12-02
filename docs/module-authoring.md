@@ -8,7 +8,7 @@
 
 用户在应用中选择 wheel 文件并填写 `包名.模块名:工厂名`，点击 `Install file`（中文界面为“安装文件”）。应用使用后端 Python 将所选 wheel 离线安装到数据目录的独立包目录，只安装该包；其 `Requires-Dist` 中的依赖须已由部署者装入后端环境。已有环境包可用 `Load installed module`（中文界面为“载入已安装模块”）登记同一公共工厂。安装成功后默认启用。禁用保留设置；卸载删除登记及应用拥有的包目录。随载体发行的官方模块可重新登记其公开入口。安装失败清理本次目录并报告具体原因。 独立安装可以共享 PEP 420 namespace；已有安装占用的普通 Python 包，以及与已有 namespace 重名的候选普通父包，会在加载工厂前拒绝。HTTP 客户端上传使用 `POST /api/module-packages?filename=所选文件名&entry_point=公开工厂`，携带 `Content-Type: application/octet-stream` 和 `X-Workbench-Module-Package: wheel`；应用界面自动填写。登记已有环境包的 `POST /api/modules` 使用 `application/json`。
 
-模块声明的环境字段是凭据、已有模型路径、服务地址或程序位置等字符串。`Module.settings` 以字段名映射 `{ "type": "string", "title": "显示名称", "secret": true }`；`secret` 字段在界面中遮蔽显示。载体按声明展示并保存用户值，通过 `Call.settings` 及工具的构造入口提供给所属模块。
+模块声明的环境字段是凭据、已有模型路径、服务地址或程序位置等字符串。`Module.settings` 以字段名映射 `{ "type": "string", "title": "显示名称", "secret": true, "env": "ENV_VAR", "default": "...", "shared": { "group": "组标识", "title": "组显示名", "override": false } }`；其中 `shared`、`env`、`default` 与 `secret` 均为可选。`override: false` 的纯共享字段由载体在模块管理顶部聚合配置（HTTP 接口为 `GET /api/shared-settings` 与 `PUT /api/shared-settings/{group_id}`）；`override: true` 允许模块单独覆盖共享默认值。载体按“应用内保存值 > 环境变量（含启动目录 `.env`） > 默认值”统一解析，通过 `Call.settings` 及工具构造入口注入所属模块。`secret: true` 字段在读接口中脱敏，不返回明文；写入时省略或传空串保留原密钥，传 `null` 清除已保存密钥。
 
 ```python
 from shutil import copyfileobj

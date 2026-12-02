@@ -18,19 +18,20 @@ uv sync --locked --extra providers
 
 ### 2. 配置 Biohub
 
-1. 点击左上角项目名称，打开**模块管理**。
-2. 展开**结构预测**，在**部署设置**中填写 **Biohub 凭据**，点击**保存设置**。默认服务地址为 `https://biohub.ai`。
-3. 回到画布，在**预测结构**节点的工具下拉框选择 **ESMFold2 · Biohub**。
+Biohub 凭据只需配置**一次**，ESMFold2、ESM3 与 ESMC 自动共用：
 
-其他 Biohub 工具在各自的模块中配置凭据：
+- **通过 `.env` / 环境变量**：复制 [`.env.example`](../.env.example) 为 `.env`，填写 `ESM_API_KEY=...` 后启动后端（或在终端 `export ESM_API_KEY=...`）。
+- **通过界面配置**：点击左上角项目名称 → **模块管理** → **共享服务与环境设置** → **Biohub 服务**，填写 **Biohub 凭据** 后点击**保存设置**。默认服务地址为 `https://biohub.ai`（`BIOHUB_SERVICE_URL`）。
 
-| 工具 | 设置所在模块 | 用途 |
+解析优先级统一为 **应用内保存值 > 环境变量 > 默认值**；已保存的凭据在读取时脱敏，不会回传明文到浏览器。
+
+| 工具 | 所属模块 | 用途 |
 |---|---|---|
 | ESMFold2 · Biohub | 结构预测 | 从完整序列预测三维结构 |
 | ESM3 · Biohub | ESM3 工具 | 根据已有轨道的值与空缺补全或生成蛋白质 |
 | ESMC · Biohub | 序列表征 | 计算序列表征 |
 
-模块设置用于服务连接和模型部署；候选数量、采样步骤等计算参数在节点内设置。
+共享设置与模块设置用于服务连接和模型部署；候选数量、采样步骤等计算参数在节点内设置。
 
 ### 3. 保存、运行和查看
 
@@ -38,19 +39,18 @@ uv sync --locked --extra providers
 
 ## 使用本地工具
 
-在节点工具下拉框选择本地实现，并在对应模块的部署设置中填写已有资源的绝对路径。
+在节点工具下拉框选择本地实现。可在**共享服务与环境设置 → 本地运行环境（默认）**（或 `.env` 中的 `PROFORGE_PYTHON`、`PROFORGE_DEVICE`）配置默认 Python 路径与计算设备；各模块留空时自动继承，填写则单独覆盖。
 
-| 工具 | 需要配置的资源 |
-|---|---|
-| ESMFold2 | Python 路径、模型目录（ESMFold2）、语言模型目录（ESMC 6B）、计算设备 |
-| ESM3 | Python 路径、模型目录（ESM3）、计算设备 |
-| ESMC | 模型目录（ESMC）、计算设备；使用后端的 Python 环境 |
-| ProteinMPNN | 源码目录、权重目录、Python 路径、计算设备 |
-| SimpleFold | Python 路径、模型目录、ESM2 源码目录、ESM2 权重文件、CCD 文件 |
+| 工具 | 需要配置的路径（及对应 `.env` 变量） | 上游源码 / 权重来源 |
+|---|---|---|
+| ESMFold2 | 模型目录（`ESMFOLD2_MODEL_PATH`，含 `ccd.pkl`）、语言模型目录（`ESMFOLD2_LANGUAGE_MODEL_PATH`） | [EvolutionaryScale / Biohub ESM](https://github.com/evolutionaryscale/esm) |
+| ESM3 | 模型目录（`ESM3_MODEL_PATH`） | Hugging Face / Biohub `esm3-sm-open-v1` |
+| ESMC | 模型目录（`ESMC_MODEL_PATH`）；使用后端 Python 环境 | Hugging Face `esmc-300m` / `esmc-600m` |
+| ProteinMPNN | 源码目录（`PROTEINMPNN_SOURCE`）、权重目录（`PROTEINMPNN_WEIGHTS`） | [dauparas/ProteinMPNN](https://github.com/dauparas/ProteinMPNN) |
+| SimpleFold | 模型目录（`SIMPLEFOLD_MODEL_PATH`）、ESM2 源码目录（`SIMPLEFOLD_ESM2_SOURCE`）、ESM2 权重文件（`SIMPLEFOLD_ESM2_CHECKPOINT`）、CCD 文件（`SIMPLEFOLD_CCD_PATH`） | [apple/ml-simplefold](https://github.com/apple/ml-simplefold) |
+| 可溶性评价（SoluProt / Protein-Sol） | Protein-Sol 源码目录（`PROTEIN_SOL_SOURCE`）、`bash`/`perl`，或 SoluProt 源码/Python/USEARCH/TMHMM/模型/数据库（`SOLUPROT_*`） | [Protein-Sol](https://protein-sol.manchester.ac.uk/cgi-bin/utilities/download_sequence_code.php) · [SoluProt](https://loschmidt.chemi.muni.cz/soluprot/) |
 
-例如，Python 路径可以填写本项目 `.venv/bin/python` 的绝对路径，模型目录填写你自己的权重位置。设备填写工具支持的 `cpu`、`cuda` 或 `mps`，根据模型大小和可用硬件选择。
-
-各工具的资源要求见 [ESMFold2](../modules/folding/TOOL.md)、[ESM3](../modules/esm3/TOOL.md)、[ESMC](../modules/esmc/TOOL.md)、[ProteinMPNN](../modules/proteinmpnn/TOOL.md) 与 [SimpleFold](../modules/simplefold/TOOL.md)。
+例如，`PROFORGE_PYTHON` 可填写本项目 `.venv/bin/python` 的绝对路径，`PROFORGE_DEVICE` 按硬件填写 `cpu`、`cuda` 或 `mps`。各工具的详细资源要求见 [ESMFold2](../modules/folding/TOOL.md)、[ESM3](../modules/esm3/TOOL.md)、[ESMC](../modules/esmc/TOOL.md)、[ProteinMPNN](../modules/proteinmpnn/TOOL.md)、[SimpleFold](../modules/simplefold/TOOL.md) 与 [可溶性评价](../modules/solubility/TOOL.md)。
 
 ## 编辑与组织自己的流程
 

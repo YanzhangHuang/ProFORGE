@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from protein_workbench_public.application_environment import load_dotenv
 from protein_workbench_public.bootstrap import create_application
 
 
@@ -28,6 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--port", type=int, default=8000)
     parsed = parser.parse_args(argv)
+    load_dotenv()
 
     import uvicorn
 

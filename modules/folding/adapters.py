@@ -101,7 +101,7 @@ def create_remote(settings, *, client_factory=None, config_factory=None):
         if runtime.cancelled:
             raise ValueError('Prediction cancelled')
         if not settings.get('token'):
-            raise ValueError('Configure the Biohub credential in module deployment settings')
+            raise ValueError('Configure the Biohub credential in shared Biohub settings or ESM_API_KEY')
         nonlocal client_factory, config_factory
         if client_factory is None:
             from esm.sdk import esmfold2_client
@@ -111,7 +111,7 @@ def create_remote(settings, *, client_factory=None, config_factory=None):
             config_factory = FoldingConfig
         model = values.pop('model')
         msa = sdk_msa(values.pop('msa', None))
-        client = client_factory(model=model, url=settings.get('service_url', 'https://biohub.ai'), token=settings['token'], request_timeout=settings.get('request_timeout', 150))
+        client = client_factory(model=model, url=settings.get('service_url') or 'https://biohub.ai', token=settings['token'], request_timeout=settings.get('request_timeout', 150))
         try:
             raw = client.fold(sequence=request.sequence, model_name=model, msa=msa, config=config_factory(**values))
             if isinstance(raw, Exception):

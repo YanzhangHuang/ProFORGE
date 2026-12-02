@@ -65,6 +65,10 @@ class ModuleConfiguration(BaseModel):
     settings: dict
 
 
+class SharedSettingsConfiguration(BaseModel):
+    values: dict
+
+
 class EnableModule(BaseModel):
     enabled: bool
 
@@ -163,6 +167,14 @@ def create_http_app(host: Workbench) -> FastAPI:
     @app.get('/api/modules')
     def modules():
         return host.list_modules()
+
+    @app.get('/api/shared-settings')
+    def shared_settings():
+        return host.list_shared_settings()
+
+    @app.put('/api/shared-settings/{group_id}')
+    def configure_shared(group_id: str, body: SharedSettingsConfiguration):
+        return host.configure_shared(group_id, body.values)
 
     @app.post('/api/modules')
     def install(body: InstallModule, request: Request):

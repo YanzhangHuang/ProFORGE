@@ -196,28 +196,74 @@ class Workbench:
             raise HostError("Duplicate interaction identity")
         if any(tool.id in existing_tools for tool in module.tools):
             raise HostError("Duplicate tool identity")
-        return self._put("module", {**({"package_path": str(package_path)} if package_path else {}), "id": module.id, "installation_id": uuid4().hex, "name": module.name, "entry_point": entry_point, "enabled": True, "settings": {}, "settings_schema": module.settings, "ui": module.ui})
+        saved = self._put("module", {**({"package_path": str(package_path)} if package_path else {}), "id": module.id, "installation_id": uuid4().hex, "name": module.name, "entry_point": entry_point, "enabled": True, "settings": {}, "settings_schema": module.settings, "ui": module.ui})
+        from .settings import redact_module_record
+        return redact_module_record(saved, self._records("shared_settings"))
 
     def install_package(self, wheel, entry_point):
         from .module_packages import install
         return install(self, wheel, entry_point)
 
+    def resolve_settings(self, record):
+        from .settings import resolve_module_settings
+        schema = record.get("settings_schema") if isinstance(record.get("settings_schema"), dict) else {}
+        saved = record.get("settings") if isinstance(record.get("settings"), dict) else {}
+        resolved, _ = resolve_module_settings(schema, saved, self._records("shared_settings"))
+        return resolved
+
     def configure(self, module_id, settings):
         from .module_packages import module_lock
+        from .settings import merge_saved_settings, redact_module_record
         with module_lock(self):
             if not isinstance(settings, dict):
                 raise HostError("Module settings must be an object", display_message={'zh-CN': '模块设置格式无效', 'en': 'Invalid module settings'})
-            record = self._get("module", module_id)
-            record["settings"] = settings
-            return self._put("module", record)
+            records, _ = self._module_snapshot()
+            record = next((item for item in records if item["id"] == module_id), None)
+            if record is None:
+                raise HostError(f"Unknown module: {module_id}", status_code=404)
+            stored = self._get("module", module_id)
+            schema = record.get("settings_schema") if isinstance(record.get("settings_schema"), dict) else {}
+            stored["settings"] = merge_saved_settings(schema, stored.get("settings", {}), settings, is_module=True)
+            stored["settings_schema"] = schema
+            saved = self._put("module", stored)
+            return redact_module_record(saved, self._records("shared_settings"))
+
+    def list_shared_settings(self):
+        from .module_packages import module_lock
+        from .settings import collect_shared_groups
+        with module_lock(self):
+            records, _ = self._module_snapshot()
+            return collect_shared_groups(records, self._records("shared_settings"))
+
+    def configure_shared(self, group_id, values):
+        from .module_packages import module_lock
+        from .settings import collect_shared_groups, merge_saved_settings
+        with module_lock(self):
+            if not isinstance(values, dict):
+                raise HostError("Shared settings must be an object", display_message={'zh-CN': '共享设置格式无效', 'en': 'Invalid shared settings'})
+            records, _ = self._module_snapshot()
+            shared_records = self._records("shared_settings")
+            groups = collect_shared_groups(records, shared_records)
+            group = next((item for item in groups if item["id"] == group_id), None)
+            if group is None:
+                raise HostError(f"Unknown shared settings group: {group_id}", status_code=404)
+            existing = next((item.get("values", {}) for item in shared_records if item["id"] == group_id), {})
+            merged = merge_saved_settings(group["schema"], existing, values, is_module=False)
+            self._put("shared_settings", {"id": group_id, "values": merged})
+            updated = collect_shared_groups(records, self._records("shared_settings"))
+            return next(item for item in updated if item["id"] == group_id)
 
     def list_modules(self):
         from .module_packages import module_lock
+        from .settings import redact_module_record
         with module_lock(self):
-            return self._module_snapshot()[0]
+            records, _ = self._module_snapshot()
+            shared_records = self._records("shared_settings")
+            return [redact_module_record(record, shared_records) for record in records]
 
     def enable(self, module_id, enabled):
         from .module_packages import module_lock
+        from .settings import redact_module_record
         with module_lock(self):
             record = self._get("module", module_id)
             if enabled:
@@ -225,7 +271,8 @@ class Workbench:
                 paths = [item["package_path"] for item in self._records("module") if item.get("package_path")]
                 load(record["entry_point"], package_path=record.get("package_path"), installed_paths=paths)
             record["enabled"] = bool(enabled)
-            return self._put("module", record)
+            saved = self._put("module", record)
+            return redact_module_record(saved, self._records("shared_settings"))
 
     def uninstall(self, module_id):
         from .module_packages import module_lock, discard
@@ -254,9 +301,12 @@ class Workbench:
     def catalog(self):
         from .module_packages import module_lock
         from .registry import node_record, tool_record
+        from .settings import collect_shared_groups, redact_module_record
         with module_lock(self):
             records, loaded = self._module_snapshot()
-            return {"nodes": [node_record(module, node) for _, module in loaded for node in module.nodes], "interactions": [{"id": item.id, "module_id": module.id, "inputs": {name: {"accepts": list(port.accepts), "required": port.required, "cardinality": port.cardinality} for name, port in item.inputs.items()}, "parameters": item.parameters} for _, module in loaded for item in module.interactions], "modules": records, "tools": [tool_record(module, tool) for _, module in loaded for tool in module.tools]}
+            shared_records = self._records("shared_settings")
+            public_modules = [redact_module_record(record, shared_records) for record in records]
+            return {"nodes": [node_record(module, node) for _, module in loaded for node in module.nodes], "interactions": [{"id": item.id, "module_id": module.id, "inputs": {name: {"accepts": list(port.accepts), "required": port.required, "cardinality": port.cardinality} for name, port in item.inputs.items()}, "parameters": item.parameters} for _, module in loaded for item in module.interactions], "modules": public_modules, "shared_settings": collect_shared_groups(records, shared_records), "tools": [tool_record(module, tool) for _, module in loaded for tool in module.tools]}
 
     def create_project(self, name):
         return self._put("project", {"id": uuid4().hex, "name": name, "flow": {"nodes": []}, "layout": {}})

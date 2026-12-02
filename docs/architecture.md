@@ -42,7 +42,7 @@ flowchart TB
 
 ## 模块接入
 
-模块描述包含身份、节点声明、执行入口、工具实现、界面入口、安装依赖和部署配置。注册只核对重复身份、声明结构和入口存在性。
+模块描述包含身份、节点声明、执行入口、工具实现、界面入口、安装依赖和部署配置。注册只核对重复身份、声明结构和入口存在性。多个模块声明同一共享配置组时，由载体按声明聚合展示并统一按“应用内保存值 > 环境变量 > 默认值”解析后注入节点、工具与临时交互；敏感凭据在读接口中脱敏，不回传明文。
 
 Python 公开接口集中在 `protein_workbench_public.module_api`，提供 `Module`、`Node`、`InputPort`、`OutputPort`、`ToolSlot`、`Tool`、`Interaction`、`InteractionResult`、`Call`、`Previous`、`Delivery`、`Outcome`、`Package` 与 `Runtime`；具体字段定义与注册协议见 [模块作者指南](module-authoring.md)。
 

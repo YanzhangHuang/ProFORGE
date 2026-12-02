@@ -2,8 +2,10 @@ import type { DisplayText, Flow, PackageInfo, InteractionPreview, InteractionInp
 export interface Project { id: string; name: string; tutorial?: boolean; flow: Flow; layout: Record<string, { x: number; y: number }>; missing_modules?: string[]; running?: boolean }
 export interface NodeDeclaration<T = string> { document_format?: string; document_required?: boolean; id: string; module_id: string; name: T; inputs: Record<string, { name?: T; accepts: string[]; cardinality: string; required: boolean }>; outputs: Record<string, { name?: T; format: string; cardinality: string }>; parameters: Record<string, unknown>; tools?: Record<string, { id: string; name: T }> }
 export interface ToolDeclaration<T = string> { id: string; name: T; module_id: string; slot: string; parameters: Record<string, unknown>; capabilities: Record<string, unknown> }
-export interface ModuleRecord<T = string> { installation_id: string; ui_url: string | null; available?: boolean; load_error?: string; id: string; name: T; enabled: boolean; entry_point: string; settings: Record<string, unknown>; settings_schema: Record<string, unknown>; ui: string | null }
-export interface Catalog<T = string> { nodes: NodeDeclaration<T>[]; modules: ModuleRecord<T>[]; tools?: ToolDeclaration<T>[] }
+export interface SettingStatus { configured: boolean; saved: boolean; source: 'app' | 'shared_app' | 'env' | 'default' | 'unset'; env?: string; env_set?: boolean; shared_group?: string; shared_key?: string; override?: boolean; default?: string }
+export interface SharedSettingsGroup<T = string> { id: string; title: T; modules: { id: string; name: T }[]; schema: Record<string, unknown>; values: Record<string, unknown>; status: Record<string, SettingStatus> }
+export interface ModuleRecord<T = string> { installation_id: string; ui_url: string | null; available?: boolean; load_error?: string; id: string; name: T; enabled: boolean; entry_point: string; settings: Record<string, unknown>; settings_schema: Record<string, unknown>; settings_status?: Record<string, SettingStatus>; ui: string | null }
+export interface Catalog<T = string> { nodes: NodeDeclaration<T>[]; modules: ModuleRecord<T>[]; shared_settings?: SharedSettingsGroup<T>[]; tools?: ToolDeclaration<T>[] }
 export interface RunNode { status: string; outputs: Record<string, string[]>; diagnostics: string[]; kind?: 'node' | 'scope'; location?: { parent_scope: string; node_id: string; round?: number; item?: number } }
 export interface Run { id: string; status: string; diagnostics: string[]; flow?: Flow; calls?: Record<string, unknown>; nodes: Record<string, RunNode>; scopes?: Record<string, { iterations: { index: number; inputs: Record<string, string[]>; nodes: Record<string, string> }[] }> }
 function responseError(result: {detail?: unknown; display_message?: DisplayText}): Error {
@@ -58,6 +60,7 @@ export const client = {
   },
   install: (entry_point: string) => json<ModuleRecord>('/modules', { entry_point }),
   configure: (id: string, settings: Record<string, unknown>) => json<ModuleRecord>(`/modules/${encodeURIComponent(id)}/settings`, { settings }, 'PUT'),
+  configureShared: (groupId: string, values: Record<string, unknown>) => json<SharedSettingsGroup>(`/shared-settings/${encodeURIComponent(groupId)}`, { values }, 'PUT'),
   enable: (id: string, enabled: boolean) => json<ModuleRecord>(`/modules/${encodeURIComponent(id)}/enabled`, { enabled }, 'PUT'),
   uninstall: (id: string) => json(`/modules/${encodeURIComponent(id)}`, undefined, 'DELETE'),
   deleteProject: (id: string) => json(`/projects/${encodeURIComponent(id)}`, undefined, 'DELETE'),

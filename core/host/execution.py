@@ -289,11 +289,11 @@ def _execute_leaf(app, run, identifier, instance, record, declaration, inputs, a
                 raise HostError(f"Cardinality exceeded: {identifier}.{name} accepts one package")
             if any(app.package(key).format not in port.accepts for key in inputs[name]):
                 raise HostError(f"Package format is not accepted by {identifier}.{name}")
-        call = Call(inputs={name: tuple(app.package(package_id) for package_id in values) for name, values in inputs.items()}, parameters=json.loads(json.dumps(snapshot["parameters"])), settings=json.loads(json.dumps(record["settings"])), tool_parameters=json.loads(json.dumps(snapshot["tool_parameters"])), document=_document(app, snapshot.get('document'), declaration, run['project_id']))
+        call = Call(inputs={name: tuple(app.package(package_id) for package_id in values) for name, values in inputs.items()}, parameters=json.loads(json.dumps(snapshot["parameters"])), settings=json.loads(json.dumps(app.resolve_settings(record))), tool_parameters=json.loads(json.dumps(snapshot["tool_parameters"])), document=_document(app, snapshot.get('document'), declaration, run['project_id']))
         injected = {}
         for name, choice in snapshot["tools"].items():
             owner, tool = available_tools[choice]
-            injected[name] = tool.create(json.loads(json.dumps(owner["settings"])))
+            injected[name] = tool.create(json.loads(json.dumps(app.resolve_settings(owner))))
             if not callable(injected[name]):
                 raise HostError(f"Tool factory did not return a callable: {choice}")
         from dataclasses import replace

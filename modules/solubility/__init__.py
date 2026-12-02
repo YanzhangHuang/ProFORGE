@@ -40,5 +40,16 @@ def module():
         id='workbench.evaluate_solubility', name={'zh-CN': '评价可溶性', 'en': 'Evaluate solubility'}, execute=execute,
         inputs={'sequence': InputPort(('workbench.sequence',), name={'zh-CN': '序列', 'en': 'Sequence'})}, outputs={'evaluation': OutputPort('workbench.solubility', name={'zh-CN': '评价', 'en': 'Evaluation'})},
         tools={'evaluator': ToolSlot(SLOT, {'zh-CN': '序列可溶性评价', 'en': 'Sequence solubility evaluator'})}),), tools=tools(),
-        settings={'protein_sol_source': {'title': {'zh-CN': 'Protein-Sol 源码目录', 'en': 'Protein-Sol source directory'}}, 'bash': {'title': {'zh-CN': 'Bash 路径', 'en': 'Bash path'}}, 'perl': {'title': {'zh-CN': 'Perl 路径', 'en': 'Perl path'}}, 'soluprot_source': {'title': {'zh-CN': 'SoluProt 源码目录', 'en': 'SoluProt source directory'}}, 'soluprot_python': {'title': {'zh-CN': 'SoluProt Python 路径', 'en': 'SoluProt Python path'}}, 'usearch': {'title': {'zh-CN': 'USEARCH 路径', 'en': 'USEARCH path'}}, 'tmhmm': {'title': {'zh-CN': 'TMHMM 路径', 'en': 'TMHMM path'}}, 'soluprot_full_model': {'title': {'zh-CN': 'SoluProt 完整模型', 'en': 'SoluProt full model'}}, 'soluprot_no_tm_model': {'title': {'zh-CN': 'SoluProt 无跨膜模型', 'en': 'SoluProt no-TM model'}}, 'soluprot_database': {'title': {'zh-CN': 'SoluProt 数据库', 'en': 'SoluProt database'}}},
+        settings={
+            'protein_sol_source': {'type': 'string', 'title': {'zh-CN': 'Protein-Sol 源码目录', 'en': 'Protein-Sol source directory'}, 'env': 'PROTEIN_SOL_SOURCE'},
+            'bash': {'type': 'string', 'title': {'zh-CN': 'Bash 路径', 'en': 'Bash path'}, 'env': 'PROFORGE_BASH'},
+            'perl': {'type': 'string', 'title': {'zh-CN': 'Perl 路径', 'en': 'Perl path'}, 'env': 'PROFORGE_PERL'},
+            'soluprot_source': {'type': 'string', 'title': {'zh-CN': 'SoluProt 源码目录', 'en': 'SoluProt source directory'}, 'env': 'SOLUPROT_SOURCE'},
+            'soluprot_python': {'type': 'string', 'title': {'zh-CN': 'SoluProt Python 路径', 'en': 'SoluProt Python path'}, 'env': 'SOLUPROT_PYTHON'},
+            'usearch': {'type': 'string', 'title': {'zh-CN': 'USEARCH 路径', 'en': 'USEARCH path'}, 'env': 'SOLUPROT_USEARCH'},
+            'tmhmm': {'type': 'string', 'title': {'zh-CN': 'TMHMM 路径', 'en': 'TMHMM path'}, 'env': 'SOLUPROT_TMHMM'},
+            'soluprot_full_model': {'type': 'string', 'title': {'zh-CN': 'SoluProt 完整模型', 'en': 'SoluProt full model'}, 'env': 'SOLUPROT_FULL_MODEL'},
+            'soluprot_no_tm_model': {'type': 'string', 'title': {'zh-CN': 'SoluProt 无跨膜模型', 'en': 'SoluProt no-TM model'}, 'env': 'SOLUPROT_NO_TM_MODEL'},
+            'soluprot_database': {'type': 'string', 'title': {'zh-CN': 'SoluProt 数据库', 'en': 'SoluProt database'}, 'env': 'SOLUPROT_DATABASE'},
+        },
         ui=str(Path(__file__).with_name('ui.js').resolve()))

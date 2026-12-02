@@ -196,7 +196,7 @@ def write_structure(tracks, runtime):
 def remote_client(settings):
     from esm.sdk import client
     if not settings.get('token'):
-        raise ValueError('Configure the Biohub credential in ESM3 module settings')
+        raise ValueError('Configure the Biohub credential in shared Biohub settings or ESM_API_KEY')
     return client(model='esm3-open-2024-03', token=settings['token'], url=settings.get('service_url') or 'https://biohub.ai', request_timeout=150)
 
 

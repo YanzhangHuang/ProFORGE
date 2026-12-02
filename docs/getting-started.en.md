@@ -18,19 +18,20 @@ Restart the backend afterward. This dependency group includes model SDKs and com
 
 ### 2. Configure Biohub
 
-1. Click the project name in the upper-left corner and open **Modules**.
-2. Expand **Structure prediction**. Enter your **Biohub credential** under **Deployment settings**, then click **Save settings**. The default service URL is `https://biohub.ai`.
-3. Return to the canvas and select **ESMFold2 · Biohub** in the **Predict structure** node's tool dropdown.
+You only need to configure your Biohub API key **once**; it is shared by ESMFold2, ESM3, and ESMC:
 
-Configure credentials for other Biohub tools in their respective modules:
+- **Via `.env` / environment variable**: copy [`.env.example`](../.env.example) to `.env`, set `ESM_API_KEY=...`, and start the backend (or export `ESM_API_KEY` in your shell).
+- **Via the UI**: click the project name in the upper-left corner → **Modules** → **Shared settings** → **Biohub**, enter your **Biohub credential**, and click **Save settings**. The default service URL is `https://biohub.ai` (`BIOHUB_SERVICE_URL`).
 
-| Tool | Settings module | Purpose |
+Resolution priority is **In-app saved settings > Environment variables > Defaults**. Saved credentials are redacted on read and never returned in plaintext to the browser.
+
+| Tool | Module | Purpose |
 |---|---|---|
 | ESMFold2 · Biohub | Structure prediction | Predict a 3D structure from a complete sequence |
 | ESM3 · Biohub | ESM3 tools | Complete or generate a protein from supplied track values and gaps |
 | ESMC · Biohub | Sequence representations | Compute sequence representations |
 
-Module settings configure service connections and model deployment. Set computation parameters, such as sample count and sampling steps, inside the node.
+Module and shared settings configure service connections and model deployment. Set computation parameters, such as sample count and sampling steps, inside the node.
 
 ### 3. Save, run, and inspect
 
@@ -38,19 +39,18 @@ Click **Save** in the top bar to save the tutorial as your own project, then cli
 
 ## Use local tools
 
-Select a local implementation in the node's tool dropdown. In the corresponding module's deployment settings, enter absolute paths to your existing resources.
+Select a local implementation in the node's tool dropdown. Configure shared defaults (**Python path** / `PROFORGE_PYTHON` and **Device** / `PROFORGE_DEVICE`) once under **Shared settings → Local runtime defaults** (or in `.env`); individual modules inherit them when left blank and can override them if needed.
 
-| Tool | Required configuration |
-|---|---|
-| ESMFold2 | Python path, Model directory (ESMFold2), Language model directory (ESMC 6B), and device |
-| ESM3 | Python path, Model directory (ESM3), and device |
-| ESMC | Model directory (ESMC) and device; uses the backend's Python environment |
-| ProteinMPNN | Source directory, Weights directory, Python path, and Device |
-| SimpleFold | Python path, Model directory, ESM2 source directory, ESM2 checkpoint, and CCD file |
+| Tool | Required paths (and `.env` variables) | Upstream source / weights |
+|---|---|---|
+| ESMFold2 | Model directory (`ESMFOLD2_MODEL_PATH`, includes `ccd.pkl`), Language model directory (`ESMFOLD2_LANGUAGE_MODEL_PATH`) | [EvolutionaryScale / Biohub ESM](https://github.com/evolutionaryscale/esm) |
+| ESM3 | Model directory (`ESM3_MODEL_PATH`) | `esm3-sm-open-v1` on Hugging Face / Biohub |
+| ESMC | Model directory (`ESMC_MODEL_PATH`); uses backend Python | `esmc-300m` / `esmc-600m` on Hugging Face |
+| ProteinMPNN | Source directory (`PROTEINMPNN_SOURCE`), Weights directory (`PROTEINMPNN_WEIGHTS`) | [dauparas/ProteinMPNN](https://github.com/dauparas/ProteinMPNN) |
+| SimpleFold | Model directory (`SIMPLEFOLD_MODEL_PATH`), ESM2 source (`SIMPLEFOLD_ESM2_SOURCE`), ESM2 checkpoint (`SIMPLEFOLD_ESM2_CHECKPOINT`), CCD file (`SIMPLEFOLD_CCD_PATH`) | [apple/ml-simplefold](https://github.com/apple/ml-simplefold) |
+| Solubility (SoluProt / Protein-Sol) | Protein-Sol source (`PROTEIN_SOL_SOURCE`), `bash`/`perl`, or SoluProt source/Python/USEARCH/TMHMM/models/database (`SOLUPROT_*`) | [Protein-Sol](https://protein-sol.manchester.ac.uk/cgi-bin/utilities/download_sequence_code.php) · [SoluProt](https://loschmidt.chemi.muni.cz/soluprot/) |
 
-For example, the Python path can point to this project's `.venv/bin/python` using its absolute path. Set model directories to your own weight locations. Choose a supported device (`cpu`, `cuda`, or `mps`) based on model size and available hardware.
-
-See the resource requirements for [ESMFold2](../modules/folding/TOOL.md), [ESM3](../modules/esm3/TOOL.md), [ESMC](../modules/esmc/TOOL.md), [ProteinMPNN](../modules/proteinmpnn/TOOL.md), and [SimpleFold](../modules/simplefold/TOOL.md).
+For example, `PROFORGE_PYTHON` can point to this project's `.venv/bin/python` using its absolute path, and `PROFORGE_DEVICE` can be `cpu`, `cuda`, or `mps`. See detailed resource requirements in [ESMFold2](../modules/folding/TOOL.md), [ESM3](../modules/esm3/TOOL.md), [ESMC](../modules/esmc/TOOL.md), [ProteinMPNN](../modules/proteinmpnn/TOOL.md), [SimpleFold](../modules/simplefold/TOOL.md), and [Solubility](../modules/solubility/TOOL.md).
 
 ## Build your own workflow
 

@@ -48,6 +48,7 @@ export function localizeCatalog(source: import('./host-client').Catalog<DisplayT
       tools: Object.fromEntries(Object.entries(node.tools ?? {}).map(([key, tool]) => [key, {...tool, name: text(tool.name)}])),
     })),
     modules: source.modules.map(module => ({...module, name: text(module.name)})),
+    shared_settings: source.shared_settings?.map(group => ({...group, title: text(group.title), modules: group.modules.map(item => ({...item, name: text(item.name)}))})),
     tools: source.tools?.map(tool => ({...tool, name: text(tool.name)})),
   }
 }

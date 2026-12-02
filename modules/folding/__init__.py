@@ -117,4 +117,18 @@ def module():
              outputs={'structure': OutputPort('workbench.prediction', name={'zh-CN': '结构', 'en': 'Structure'})},
              tools={'predictor': ToolSlot('workbench.predict.structure', {'zh-CN': '结构预测', 'en': 'Structure predictor'})}),
     )
-    return Module(id='workbench.prediction', name={'zh-CN': '结构预测', 'en': 'Structure prediction'}, nodes=nodes, tools=tools(), settings={'python': {'title': {'zh-CN': 'Python 路径', 'en': 'Python path'}, 'description': 'Existing Python executable with pinned ESMFold2 dependencies'}, 'model_path': {'title': {'zh-CN': '模型目录', 'en': 'Model directory'}, 'description': 'Existing ESMFold2 snapshot directory'}, 'language_model_path': {'title': {'zh-CN': '语言模型目录', 'en': 'Language model directory'}, 'description': 'Existing ESMC snapshot directory'}, 'device': {'title': {'zh-CN': '计算设备', 'en': 'Device'}, 'description': 'cpu, mps or cuda'}, 'service_url': {'title': {'zh-CN': '服务地址', 'en': 'Service URL'}, 'description': 'Biohub URL, default https://biohub.ai'}, 'token': {'type': 'string', 'title': {'zh-CN': 'Biohub 凭据', 'en': 'Biohub credential'}, 'secret': True}}, ui=str(Path(__file__).with_name('ui.js').resolve()))
+    return Module(
+        id='workbench.prediction',
+        name={'zh-CN': '结构预测', 'en': 'Structure prediction'},
+        nodes=nodes,
+        tools=tools(),
+        settings={
+            'python': {'type': 'string', 'title': {'zh-CN': 'Python 路径', 'en': 'Python path'}, 'description': 'Existing Python executable with pinned ESMFold2 dependencies', 'env': 'PROFORGE_PYTHON', 'shared': {'group': 'local_runtime', 'title': {'zh-CN': '本地运行环境（默认）', 'en': 'Local runtime defaults'}, 'override': True}},
+            'model_path': {'type': 'string', 'title': {'zh-CN': '模型目录', 'en': 'Model directory'}, 'description': 'Existing ESMFold2 snapshot directory', 'env': 'ESMFOLD2_MODEL_PATH'},
+            'language_model_path': {'type': 'string', 'title': {'zh-CN': '语言模型目录', 'en': 'Language model directory'}, 'description': 'Existing ESMC snapshot directory', 'env': 'ESMFOLD2_LANGUAGE_MODEL_PATH'},
+            'device': {'type': 'string', 'title': {'zh-CN': '计算设备', 'en': 'Device'}, 'description': 'cpu, mps or cuda', 'env': 'PROFORGE_DEVICE', 'shared': {'group': 'local_runtime', 'title': {'zh-CN': '本地运行环境（默认）', 'en': 'Local runtime defaults'}, 'override': True}},
+            'token': {'type': 'string', 'title': {'zh-CN': 'Biohub 凭据', 'en': 'Biohub credential'}, 'secret': True, 'env': 'ESM_API_KEY', 'shared': {'group': 'biohub', 'title': {'zh-CN': 'Biohub 服务', 'en': 'Biohub'}, 'override': False}},
+            'service_url': {'type': 'string', 'title': {'zh-CN': '服务地址', 'en': 'Service URL'}, 'description': 'Biohub service URL', 'default': 'https://biohub.ai', 'env': 'BIOHUB_SERVICE_URL', 'shared': {'group': 'biohub', 'title': {'zh-CN': 'Biohub 服务', 'en': 'Biohub'}, 'override': False}},
+        },
+        ui=str(Path(__file__).with_name('ui.js').resolve()),
+    )

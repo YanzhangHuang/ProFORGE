@@ -111,7 +111,7 @@ def create_local(settings):
 def remote_client(settings, model):
     from esm.sdk.forge import ESMCForgeInferenceClient
     if not settings.get('token'):
-        raise ValueError('Configure the Biohub credential in ESMC module settings')
+        raise ValueError('Configure the Biohub credential in shared Biohub settings or ESM_API_KEY')
     return ESMCForgeInferenceClient(model=model, token=settings['token'], url=settings.get('service_url') or 'https://biohub.ai')
 
 
