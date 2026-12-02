@@ -102,3 +102,7 @@ uv sync --locked --extra dev
 ```
 
 源码包也包含画布和 Studio 的前端源码。修改 Studio 后，先在 `modules/sequence_edit` 运行 `npm ci && npm run build` 更新模块入口，再打 Python 包。在 `webui` 运行 `npm ci && npm run build` 可将画布构建到 `webui/dist/`。本地模型配置见[使用本地工具](docs/getting-started.md#使用本地工具)，独占硬件资源的执行锁入口见[本地模型执行入口](docs/local-models.md)。
+
+## 许可证
+
+ProFORGE 自有代码采用 [MIT 许可证](LICENSE)。第三方组件和依赖遵循各自的许可证。

@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "protein-workbench"
 version = "0.1.0"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "modules/sequence_edit/THIRD_PARTY.md"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "biopython==1.85",

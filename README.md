@@ -102,3 +102,7 @@ uv sync --locked --extra dev
 ```
 
 The sdist also contains the canvas and Studio frontend sources. After editing Studio, run `npm ci && npm run build` in `modules/sequence_edit` to update the module entry before packaging. Run `npm ci && npm run build` in `webui` to build the canvas into `webui/dist/`. See [Use local tools](docs/getting-started.en.md#use-local-tools) for local model configuration and [local model execution](docs/local-models.md) for the shared hardware-lock runner.
+
+## License
+
+ProFORGE’s own code is licensed under the [MIT License](LICENSE). Third-party components and dependencies retain their respective licenses.
