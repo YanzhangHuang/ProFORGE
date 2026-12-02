@@ -1,4 +1,4 @@
-# Protein Workbench 目标架构
+# ProFORGE 目标架构
 
 状态：已接受。公共 Python 与 React 接入步骤见 [模块作者指南](module-authoring.md)，行为范围见 [需求](requirements.md)。
 

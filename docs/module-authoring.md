@@ -187,7 +187,7 @@ export function register({ React, i18n }) {
 .venv/bin/python -m pip install --no-build-isolation --no-deps ./examples/independent_consumer
 ```
 
-按 [README](../README.md) 启动后端和前端。创建项目，在模块管理中分别登记：
+按 [README](../README.zh.md) 启动后端和前端。创建项目，在模块管理中分别登记：
 
 ```text
 workbench_notes:module

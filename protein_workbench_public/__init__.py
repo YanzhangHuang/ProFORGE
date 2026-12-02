@@ -1,1 +1,1 @@
-"""Protein Workbench public protocol package."""
+"""ProFORGE public protocol package."""

@@ -1,4 +1,4 @@
-# Protein Workbench 术语
+# ProFORGE 术语
 
 ## 角色与功能
 

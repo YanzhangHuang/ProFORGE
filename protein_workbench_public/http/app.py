@@ -113,7 +113,7 @@ def create_http_app(host: Workbench) -> FastAPI:
             host.interactions.close()
             host.discard_draft_inputs()
 
-    app = FastAPI(title='Protein Workbench', lifespan=lifespan)
+    app = FastAPI(title='ProFORGE', lifespan=lifespan)
     app.state.workbench = host
 
     @app.exception_handler(HostError)

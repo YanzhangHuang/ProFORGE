@@ -1,4 +1,4 @@
-# Protein Workbench 需求
+# ProFORGE 需求
 
 状态：以下为已确认的行为需求。职责划分与模块交接见 [目标架构](architecture.md)。
 

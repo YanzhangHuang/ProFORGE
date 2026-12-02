@@ -1,6 +1,6 @@
 # 首次使用与工具配置
 
-**中文** · [English](getting-started.en.md) · [返回 README](../README.md)
+[English](getting-started.en.md) · **中文** · [返回 README](../README.zh.md)
 
 先按 README 启动应用。首次启动会安装官方模块，并打开一个带序列输入的结构预测教学示例。它用于完成第一次折叠；README 截图展示的是另外搭建的多阶段流程。
 

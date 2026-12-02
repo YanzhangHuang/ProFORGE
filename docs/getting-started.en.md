@@ -1,6 +1,6 @@
 # Getting started and tool configuration
 
-[中文](getting-started.md) · **English** · [Back to README](../README.en.md)
+**English** · [中文](getting-started.md) · [Back to README](../README.md)
 
 Start the application using the README instructions. On first launch, the app installs the official modules and opens a structure-prediction tutorial with a sequence input. Use it for your first folding run. The README screenshots show a separately assembled, multistage workflow.
 
