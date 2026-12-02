@@ -42,9 +42,9 @@ Select a local implementation in the node's tool dropdown. In the corresponding 
 
 | Tool | Required configuration |
 |---|---|
-| ESMFold2 | Python path, ESMFold2 model directory, ESMC 6B language model directory, and device |
-| ESM3 | Python path, ESM3 model directory, and device |
-| ESMC | ESMC model directory and device; uses the backend's Python environment |
+| ESMFold2 | Python path, Model directory (ESMFold2), Language model directory (ESMC 6B), and device |
+| ESM3 | Python path, Model directory (ESM3), and device |
+| ESMC | Model directory (ESMC) and device; uses the backend's Python environment |
 | ProteinMPNN | Source directory, Weights directory, Python path, and Device |
 | SimpleFold | Python path, Model directory, ESM2 source directory, ESM2 checkpoint, and CCD file |
 

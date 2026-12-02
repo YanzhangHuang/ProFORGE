@@ -36,7 +36,7 @@ positions and nonempty labels. Annotation labels remain editable text; each
 consumer validates whether its tool supports them.
 
 Each track contains its actual values and blanks. There are no editing permission
-flags, fixed/variable masks, Prompt copies, or cross-track edit boundaries.
+flags, fixed/variable masks, prompt copies, or cross-track edit boundaries.
 
 Studio emits `target.cif` as a standard representation of the current polymer and
 actual coordinate values. Positions with missing sequence use `UNK`/`X` in this
@@ -136,7 +136,7 @@ and `function_annotations` (a list of labels), plus explicit correspondence and
 an optional boolean `deleted`. Deleted rows retain their values for restoration.
 Only live rows appear in `edited.json`, target mmCIF and the five track outputs.
 `document.sequence` renders blanks as `_`. Independent track selections belong to
-the UI session. Done submits the final ordered `rows` against the loaded preview. Each row
+the UI session. **Done and return to canvas** submits the final ordered `rows` against the loaded preview. Each row
 contains exactly its stable `id`, boolean `deleted` state and five track values.
 Original rows remain available, including deleted ones. Studio assigns IDs to
 inserted rows. The module keeps existing correspondence and baseline values from
@@ -155,22 +155,23 @@ The optional `structures` input accepts structure-set and prediction packages.
 `workbench.sequence_structure` selects
 `structure:{input:"structures",object:"id"}` or
 `structure:{retained:"record-id"}`. To adopt values, provide an explicit
-`mapping:[{edit_position,position}]` and `tracks` selecting `coordinates` and/or
-`residue`. A real position identifies chain, author number and insertion code,
+`mapping:[{edit_position,position}]`, `tracks` selecting `coordinates` and/or
+`residue`, and optional `atoms` (list of named atoms to retain when adopting
+coordinates). A real position identifies chain, author number and insertion code,
 optionally model and component name. Only selected row values are replaced;
 other tracks keep their current values. Selecting retained records reuses their
 files.
 
 The loaded preview is retained through the generic host reference
 `{interaction:id,output:"edited"}`. Direct edits and undo/redo use local document
-snapshots. Done submits the edited rows against that source, validates the effective
+snapshots. **Done and return to canvas** submits the edited rows against that source, validates the effective
 protein and receives the final package as the node's `document`, preserving source
 bindings and connections. Failure leaves the local document available for retry.
 Reopening loads this accepted document. Executing **Edit protein** emits only
 this user-confirmed document (without replaying edits onto new upstream data);
 unconfirmed nodes require editing and confirmation in Studio before running. Use
 **Load input** to explicitly load a delivered upstream package or start from
-sequence text; Done accepts that new result and Cancel keeps the previous
+sequence text; **Done and return to canvas** accepts that new result and **Cancel editing** keeps the previous
 document. Session files are released through host preview cancellation after use.
 Normal manual project saving persists accepted workflow and layout changes.
 

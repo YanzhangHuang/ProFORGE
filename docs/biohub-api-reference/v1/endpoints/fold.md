@@ -34,5 +34,5 @@
 
 - 未提供 `model` 时，页面声明默认使用 `esmfold2-fast-2026-05`。
 - MSA、循环次数、扩散采样步数、LM dropout/masking 与额外输出开关均标为 ESMFold2 相关。
-- `lm_mask_pct` 的表格默认值为 `0`，说明文字则写明 FAST 模型缺省为 `0.1`、非 FAST ESMFold2 为 `0.0`。来源页两处说明不一致。
-- `include_distogram`、`include_pae`、`include_pair_chains_iptm` 与 `include_embeddings` 控制相应内容是否返回。
+- `lm_mask_pct` 的表格默认值为 `0`，说明文字与固定 SDK（`_resolve_lm_mask_pct`）则写明 FAST 模型缺省为 `0.1`、非 FAST ESMFold2 为 `0.0`。来源页两处说明不一致。
+- `include_distogram`、`include_pae`、`include_pair_chains_iptm` 与 `include_embeddings` 控制相应内容是否返回；其中固定 SDK 拒绝 `include_distogram=true`。

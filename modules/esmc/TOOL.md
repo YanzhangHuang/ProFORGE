@@ -34,7 +34,7 @@ The public `workbench.esmc.representation` tool slot receives
 `represent(sequence, parameters, options)`. `sequence` is canonical protein text,
 `parameters` are the selected tool's parameters, and `options.embedding` /
 `options.logits` say which arrays are requested. The Adapter returns `tokens`, `mean`,
-`logits`, `columns`, `mean_semantics`, `model` and resolved `parameters`, which the caller writes into the [`workbench.esmc`](FORMAT.md) manifest and NPZ payload,
+`logits`, `columns`, `mean_semantics`, `model` and resolved `parameters`, which the caller writes into the [`workbench.esmc`](FORMAT.md) manifest and paged little-endian binary (`.bin`) files,
 with unrequested arrays set to `None`. Arrays are finite floating point values;
 missing requested arrays and invalid position axes fail. The node owns encoding
 and completed output files. An Adapter owns its client/model resources and closes

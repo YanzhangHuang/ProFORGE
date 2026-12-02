@@ -37,3 +37,4 @@
 
 - 该端点与 `generate` 的生成控制相近，但输入与输出使用 raw token。
 - `track` 的页面候选为 `sequence`、`structure`、`secondary_structure`、`sasa`、`function`；来源数据未将它编码成机器枚举。
+- `num_steps` 超过序列长度时会被固定 SDK 截断为序列长度；`temperature` 的来源表默认值为 `0.5`，固定 SDK（`GenerationConfig.temperature`）默认值为 `1.0`。

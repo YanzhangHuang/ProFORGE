@@ -2,7 +2,7 @@
 
 **中文** · [English](getting-started.en.md) · [返回 README](../README.md)
 
-先按 README 启动应用。首次启动会安装官方模块，并打开一个带序列输入的结构预测教学示例。它用于完成第一次折叠；README 截图展示的是另外搭建的多阶段工作流。
+先按 README 启动应用。首次启动会安装官方模块，并打开一个带序列输入的结构预测教学示例。它用于完成第一次折叠；README 截图展示的是另外搭建的多阶段流程。
 
 ## 完成第一次折叠
 
@@ -42,9 +42,9 @@ uv sync --locked --extra providers
 
 | 工具 | 需要配置的资源 |
 |---|---|
-| ESMFold2 | Python 路径、ESMFold2 模型目录、ESMC 6B 语言模型目录、计算设备 |
-| ESM3 | Python 路径、ESM3 模型目录、计算设备 |
-| ESMC | ESMC 模型目录、计算设备；使用后端的 Python 环境 |
+| ESMFold2 | Python 路径、模型目录（ESMFold2）、语言模型目录（ESMC 6B）、计算设备 |
+| ESM3 | Python 路径、模型目录（ESM3）、计算设备 |
+| ESMC | 模型目录（ESMC）、计算设备；使用后端的 Python 环境 |
 | ProteinMPNN | 源码目录、权重目录、Python 路径、计算设备 |
 | SimpleFold | Python 路径、模型目录、ESM2 源码目录、ESM2 权重文件、CCD 文件 |
 

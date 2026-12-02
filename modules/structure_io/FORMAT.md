@@ -28,7 +28,7 @@ Its reference input requires one explicitly selected object. Collection selectio
 and extraction can prepare that reference from a multi-object package.
 
 `workbench.export_structure` accepts structure sets or existing
-`workbench.prediction` and `workbench.structure_confidence` packages. Parameters select `object` by its existing ID,
+`workbench.prediction`, `workbench.structure_confidence` and `workbench.coordinates` packages. Parameters select `object` by its existing ID,
 `format` (`pdb` or `mmcif`), and optionally `atoms` (unique nonempty zero-based
 indices in the selected file's hierarchy). Omitting `atoms` exports the complete
 candidate. The delivery contains the exported coordinates, atom view and selected
@@ -48,9 +48,11 @@ preserve lowercase alternate-location identifiers exactly; PDB export and PDB
 import candidate creation reject those selected atoms with a specific error.
 Use mmCIF to retain those identifiers.
 
-Use the public `workbench.structure_io` React action to select one file and its
+Use the `workbench.import_structure` inline editor to select one file and its
 model policy, then run the import node. The viewer selects candidates, rotates
-actual coordinates and selects atoms or complete residues/components. Add an
+only the 2D projected viewing angle and selects atoms or complete
+residues/components (actual coordinate transforms run through
+`workbench.transform_structure`). Add an
 export node with the chosen format, run it and download its package ZIP. Existing
 prediction result viewers also provide the format export action. Generic ZIP
 packaging retains the module's declared files and existing parameter records.
@@ -105,7 +107,7 @@ model, author numbering, insertion codes, component names and alternate location
 Extraction does not fill missing atoms, complete residues or expand the selection.
 
 `workbench.extract_structure` and `workbench.transform_structure` accept
-`workbench.structure_set` and `workbench.prediction` and deliver `workbench.structure_set`. Both take `object`, `format` and `selection` in
+`workbench.structure_set`, `workbench.prediction` and `workbench.coordinates` and deliver `workbench.structure_set`. Both take `object`, `format` and `selection` in
 the public form above; extraction requires selection, transformation permits it
 to be omitted and additionally requires `rotation` and `translation`. The output
 object records `operation: {kind, input, selection}`, with the requested rotation
@@ -123,7 +125,7 @@ through the explicit transform node.
 
 ## Complete design target mmCIF
 
-`modules.structure_io.target.write_target(positions, chain="A")` returns mmCIF
+`modules.structure_io.target.write_target(positions, *, chain="A")` returns mmCIF
 bytes for one complete ordered protein target. Each input row has `residue`,
 optional `author_number`, `insertion_code`, `author_chain`, and `atoms` mapping
 actual atom names to finite XYZ coordinates. Source author numbers may be absent;
@@ -134,7 +136,7 @@ records target order and actual author correspondence; `_atom_site` contains
 only supplied atoms. Missing coordinates do not remove polymer positions.
 Current target labels and preserved author numbers have separate meanings.
 
-`read_target(bytes_or_text, chain=None)` returns `{chain, sequence, positions}`.
+`read_target(content, *, chain=None)` returns `{chain, sequence, positions}`.
 Each position contains one-based `position`, `residue`, `author_number` (integer
 or `None`), `insertion_code`, `author_chain`, and `atoms`. Without an explicit
 chain, the file must declare one chain. The reader requires the complete ordered
@@ -144,7 +146,7 @@ fictional atoms. This public reader depends only on Gemmi, with no editor or
 model adapter dependency. Independent consumers can read the documented standard
 mmCIF categories directly.
 
-`polymer_positions(package, object_id, author_chain)` reads a complete source
+`polymer_positions(source, object_id, chain_name)` reads a complete source
 protein chain. It returns the public component-position rows above plus optional
 `label_position: {chain, position}` from the source mmCIF. Declared unobserved
 positions have empty `atoms`, their known author numbering or `None`, and the

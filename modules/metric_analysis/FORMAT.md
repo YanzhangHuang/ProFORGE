@@ -8,7 +8,7 @@ editing. The input may contain several packages. Choose the displayed
 object/context, reference, existing evaluation or generation method, metric and
 stochastic sample. For a positional metric, select individual actual chain,
 author-number and insertion-code checkboxes; chain controls narrow the displayed
-positions. Apply selections, then save and run through the canvas. Each node owns
+positions. Click **Apply selection**, then save and run through the canvas. Each node owns
 its input list and selections; canvas composition determines batch/group scope.
 
 `workbench.analyze_metrics` reads these concrete public formats directly, without
@@ -51,8 +51,8 @@ scientific tools or generate missing metric values.
 `selections` is a nonempty ordered array. The module provides two selection modes.
 
 - **Comparisons**. Choose a metric across matching candidates. Each rule records
-  `mode: "comparisons"`, the metric name, full method descriptor, comparison
-  region for both subject and reference, unit, meaning and reference policy.
+  `mode: "comparisons"`, `metric`, `method`, `comparison_region` (for subject
+  and reference), `unit`, `meaning` and `reference` policy.
   `reference: {"kind":"current"}` uses the unique reference among the matching
   comparisons supplied in this run. A changed reference or candidate can have
   a newly allocated ID. `{"kind":"fixed","id":"…"}` selects one specific

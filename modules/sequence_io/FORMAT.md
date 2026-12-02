@@ -14,7 +14,7 @@ Optional `positions` contains exactly one entry per sequence residue, in sequenc
 {"objects":[{"id":"source-fragment","sequence":"ACD","source":{"name":"selection.json"},"positions":[{"sequence_index":1,"chain":"Z","author_number":12,"insertion_code":""},{"sequence_index":2,"chain":"Z","author_number":12,"insertion_code":"A"},{"sequence_index":3,"chain":"Z","author_number":19,"insertion_code":""}]}]}
 ```
 
-The sequence action accepts single sequence/FASTA, explicit batch FASTA, or sequence JSON. Single mode directs multi-record FASTA to batch import. JSON preserves supplied object identities, source and correspondence. `modules.sequence_io.formats.read_sequences(package)` is the optional public Python reader; independent consumers may read the format directly. Missing content required by a selected operation produces an error.
+The `workbench.import_sequence` inline editor accepts **Sequence / FASTA** (with the **Multiple sequences** checkbox for batch FASTA) or **Sequence data file** (JSON). Single-sequence mode directs multi-record FASTA to batch import. JSON preserves supplied object identities, source and correspondence. `modules.sequence_io.formats.read_sequences(package)` is the optional public Python reader; independent consumers may read the format directly. Missing content required by a selected operation produces an error.
 
 ## Export
 

@@ -96,4 +96,4 @@ uv sync --locked --extra dev
 .venv/bin/python -m build --no-isolation
 ```
 
-The sdist also contains the canvas and Studio frontend sources. After editing Studio, run `npm ci && npm run build` in `modules/sequence_edit` to update the module entry before packaging. Run `npm ci && npm run build` in `webui` to build the canvas into `webui/dist/`. See [local model resources](docs/local-models.md) for model paths and execution details.
+The sdist also contains the canvas and Studio frontend sources. After editing Studio, run `npm ci && npm run build` in `modules/sequence_edit` to update the module entry before packaging. Run `npm ci && npm run build` in `webui` to build the canvas into `webui/dist/`. See [Use local tools](docs/getting-started.en.md#use-local-tools) for local model configuration and [local model execution](docs/local-models.md) for the shared hardware-lock runner.

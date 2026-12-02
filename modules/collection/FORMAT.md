@@ -3,10 +3,12 @@
 Install `modules.collection:module` from the `protein-workbench` distribution.
 Collection operations assemble explicitly supplied objects and their required
 files. Filtering policy belongs to [filtering](../filtering/FORMAT.md).
-React 19 comes from the public UI runtime. Structure extraction voluntarily uses
-the public `modules.structure_io.parse` / `atoms` functions; sequence extraction
-uses `modules.sequence_io.formats.read_sequences` for the promised sequence format.
-The source producer does not need to be installed or enabled.
+React 19 comes from the public UI runtime. Structure extraction uses
+`modules.structure_io` (`parse`, `atoms`, `structure_track_fields`), and when
+extracting structures from `workbench.esm3_generation` it imports
+`modules.generation.joint.generated_structure_fields`; sequence extraction uses
+`modules.sequence_io.formats` (`sequence_values`, `read_sequences`). For other
+formats, the source producer does not need to be installed or enabled.
 
 ## Nodes and ports
 
@@ -78,9 +80,10 @@ sequence-only or joint context without one complete structure cannot be extracte
 as a structure. Extraction never treats input coordinate conditions as a generated
 structure.
 
-Sequence extraction requires a nonempty selection of distinct objects with complete
-single-chain canonical sequences. Multi-chain or extended native sequences require
-their explicit chain conversion first. The output contains only the published
+Sequence extraction requires a nonempty selection of distinct objects with
+single-chain `sequence` strings matching the `workbench.sequence` alphabet
+(including extended letters and unfilled `_` positions). Multi-chain or extended
+native sequences require their explicit chain conversion first. The output contains only the published
 sequence fields: identity, sequence, optional label, text source and ordered
 sequence positions. Existing author numbering/insertion correspondence is retained
 when explicitly supplied in those positions or their native `source.position`.

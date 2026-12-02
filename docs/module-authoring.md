@@ -8,7 +8,7 @@
 
 用户在应用中选择 wheel 文件并填写 `包名.模块名:工厂名`，点击 `Install file`（中文界面为“安装文件”）。应用使用后端 Python 将所选 wheel 离线安装到数据目录的独立包目录，只安装该包；其 `Requires-Dist` 中的依赖须已由部署者装入后端环境。已有环境包可用 `Load installed module`（中文界面为“载入已安装模块”）登记同一公共工厂。安装成功后默认启用。禁用保留设置；卸载删除登记及应用拥有的包目录。随载体发行的官方模块可重新登记其公开入口。安装失败清理本次目录并报告具体原因。 独立安装可以共享 PEP 420 namespace；已有安装占用的普通 Python 包，以及与已有 namespace 重名的候选普通父包，会在加载工厂前拒绝。HTTP 客户端上传使用 `POST /api/module-packages?filename=所选文件名&entry_point=公开工厂`，携带 `Content-Type: application/octet-stream` 和 `X-Workbench-Module-Package: wheel`；应用界面自动填写。登记已有环境包的 `POST /api/modules` 使用 `application/json`。
 
-模块声明的环境字段是凭据、已有模型路径、服务地址或程序位置等字符串。`Module.settings` 以字段名映射说明文字，或映射 `{ "type": "string", "title": "显示名称", "secret": true }`；`secret` 字段在界面中遮蔽显示。载体按声明展示并保存用户值，通过 `Call.settings` 及工具的构造入口提供给所属模块。
+模块声明的环境字段是凭据、已有模型路径、服务地址或程序位置等字符串。`Module.settings` 以字段名映射 `{ "type": "string", "title": "显示名称", "secret": true }`；`secret` 字段在界面中遮蔽显示。载体按声明展示并保存用户值，通过 `Call.settings` 及工具的构造入口提供给所属模块。
 
 ```python
 from shutil import copyfileobj
@@ -166,7 +166,7 @@ export function register({ React, i18n }) {
 
 `EditorProps.context` 提供项目、节点、参数快照、有序来源 `sources` 和已确认的 `document`。模块通过 `onChange` 或 `context.update` 提交新参数。载体在接收时复制参数，同一参数快照及其嵌套引用保持稳定。
 
-每个 `context.inputs[port]` 提供固定绑定的 `packages` 和可选交付 `available`。普通节点参数面板的编辑器声明 `samplePorts: ['端口名']` 后，可通过 `samples` 取得用于本次预览的有序数据包。内联或独立工作区编辑器自行管理预览交互。固定来源提供明确绑定的包，动态来源由用户选取已交付样本。样本选择属于编辑会话。模块将用户确认的匹配规则或具体对象选择保存为节点参数，解释这些参数时使用实际传入的 `Call.inputs`。
+每个 `context.inputs[port]` 提供固定绑定的 `packages` 和可选交付 `available`。普通节点参数面板的编辑器声明 `samplePorts: ['端口名']` 后，可通过 `context.inputs[port].samples` 取得用于本次预览的有序数据包。内联或独立工作区编辑器自行管理预览交互。固定来源提供明确绑定的包，动态来源由用户选取已交付样本。样本选择属于编辑会话。模块将用户确认的匹配规则或具体对象选择保存为节点参数，解释这些参数时使用实际传入的 `Call.inputs`。
 
 编辑器保留尚未接受的本地文本时，可调用 `onDraftChange()` 标记未保存编辑而保持已接受参数。无效 JSON 控件须通过 `setCustomValidity` 阻止保存，修正或收到实际新值后清除有效性错误；有效输入只调用 `onChange` 提交参数。同一次输入事件不要先通知草稿变更再提交参数，以免使用已经过期的编辑上下文。
 
@@ -194,7 +194,7 @@ workbench_notes:module
 workbench_note_consumer:module
 ```
 
-使用 `Add note input and uppercase node` 操作输入文本创建数据包并添加 `Uppercase note` 节点，再添加 `Count note characters` 节点。在画布上拖线将前者的 `note` 输出端口连到后者的 `note` 输入端口，保存并运行。结果包可通过查看器或文件下载入口读取，重开项目后仍可访问。
+在项目菜单的**模块操作**中打开 `New note`，输入文本并点击 `Add note input and uppercase node` 创建数据包并添加 `Uppercase note` 节点，再添加 `Count note characters` 节点。在画布上拖线将前者的 `note` 输出端口连到后者的 `note` 输入端口，保存并运行。结果包可通过查看器或文件下载入口读取，重开项目后仍可访问。
 
 生产者发行包为 `workbench-notes-producer`，消费者发行包为 `workbench-note-consumer`。消费者仅依赖载体公共接口，依据生产者公开的 `example.note` 格式独立解析输入。两者的格式说明和样例分别位于 `examples/external_module/src/workbench_notes/` 与 `examples/independent_consumer/src/workbench_note_consumer/` 下的 `FORMAT.md`、`sample/`。
 

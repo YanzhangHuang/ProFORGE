@@ -51,4 +51,5 @@
 - `structure`、`secondary_structure`、`sasa` 与 `function` logits 在页面中标为 Biohub Platform 不支持；`sequence` logits 支持 ESM3/ESMC，`residue_annotations` 仅标为 ESM3。
 - `return_hidden_states=true` 时，全部层与单层的张量形状分别记录为 `[n_layers + 1, B, L, D]` 与 `[1, B, L, D]`；ESM3 要求指定 `ith_hidden_layer`。
 - `ith_hidden_layer=-1` 表示全部层，但页面说明 ESMC 6B 与所有 ESM3 模型不支持该值。页面内层数表使用的部分模型名与公开 `model` 枚举并不完全一致，使用时应保留这一来源差异。
-- `sae_config` 仅用于 ESMC 的稀疏自编码器特征。
+- `sae_config` 仅用于 ESMC 的稀疏自编码器特征；固定 SDK 拒绝在名称含 `300m` 的 SAE 模型上使用 `normalize_features=true`。
+- 固定 SDK 的 `logits()` 默认发送请求头 `return-bytes: true`（与来源表默认 `false` 相反）。

@@ -1,9 +1,10 @@
 # Independent structure comparison
 
 Factory: `modules.structure_comparison:module`. The `workbench.compare` node reads
-ordered `subject` packages (`cardinality: many`) in `workbench.prediction` or
-`workbench.structure_set`, and one independently chosen `reference` package in
-`workbench.reference`, `workbench.structure_set` or `workbench.prediction`. It
+ordered `subject` packages (`cardinality: many`) in `workbench.prediction`,
+`workbench.structure_set` or [`workbench.coordinates`](../sequence_edit/FORMAT.md#independent-track-outputs),
+and one independently chosen `reference` package in `workbench.reference`,
+`workbench.structure_set`, `workbench.prediction` or `workbench.coordinates`. It
 compares every subject object in package/item order with exactly one reference
 object. An empty subject collection returns no comparison packages. Each result is
 one complete `workbench.comparison` on the `comparison` output (`cardinality: many`).
@@ -23,7 +24,7 @@ The JSON entry contains exactly one object:
 {"objects":[{"id":"reference-object","label":"Optional display name","structure":{"file":"reference.cif","format":"mmcif"}}]}
 ```
 
-`id` is a nonempty independently allocated object identity. `structure.file` is a declared package file key containing the complete unchanged structure. `format` is `pdb` or `mmcif`; `label` is optional. The UI imports one file per action and creates a comparison node with its reference port populated. Connect a prediction output or select an existing prediction package for the subject port. Unsupported multiple conformations must be selected as a single structure before comparison.
+`id` is a nonempty independently allocated object identity. `structure.file` is a declared package file key containing the complete unchanged structure. `format` is `pdb` or `mmcif`; `label` is optional. Import a reference structure through **Import structure** (`workbench.import_structure`) or bind an existing compatible package directly on the `reference` port, and connect or bind subjects on `subject`. Unsupported multiple conformations must be selected as a single structure before comparison.
 
 ## Method and supported inputs
 
@@ -56,7 +57,7 @@ The JSON entry `manifest.json` contains:
 - `transform`: `direction: "subject to reference"`, `rotation` (3×3) and `translation` (3). For an original row coordinate `x`, apply `x @ rotation.T + translation`. Reference coordinates stay fixed. This transform applies to all subject atoms, including other components.
 - `overlay`: package file key `overlay.json`. Its `subject` and `reference` arrays contain all atoms in the reference coordinate frame. Every atom includes `position` (three angstrom coordinates), original `chain`, `author_number`, `insertion_code`, `residue_name`, `atom_name`, `element`, `altloc`, and `component` (`protein` or `other`). The full original files retain all additional source fields in their original coordinate frame, including anisotropic displacement tensors. Overlay JSON contains display coordinates and atom identities; its fields are defined above.
 
-The viewer uses only these delivered files and its supplied React runtime. Its orthographic atom display rotates and tilts, shows/hides either structure, and identifies selected atoms from every component. No producer, source project, source run or external browser library is needed to reopen the overlay. A complete package example is in `sample/`.
+The viewer uses only these delivered files and its supplied React runtime. Its orthographic atom display rotates and tilts, shows/hides either structure, and identifies selected atoms from every component. No producer, source project, source run or external browser library is needed to reopen the overlay.
 
 ## Public execution reuse
 
@@ -68,4 +69,4 @@ The comparison UI supplies the same region editor for `workbench.compare` and th
 
 A converted-format consumer may independently parse its own format into `StructureInput` and call `compare`, declaring `protein-workbench` as an installation dependency.
 
-The subject and reference inputs also accept [`workbench.coordinates`](../sequence_edit/FORMAT.md#independent-track-outputs); the same per-tool selection and atom requirements apply, and retained source coordinates never substitute for missing current atoms.
+For `workbench.coordinates` inputs, the same per-tool selection and atom requirements apply, and retained source coordinates never substitute for missing current atoms.

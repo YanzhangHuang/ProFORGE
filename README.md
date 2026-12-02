@@ -6,7 +6,7 @@
 
 ![节点画布与结果查看器](docs/images/workbench-zh.jpg)
 
-在画布中连接数据、编辑器和计算节点，按自己的研究任务调整步骤、分支、工具与参考对象。图中展示的是已搭建的 1PGA 工作流。
+在画布中连接数据、编辑器和计算节点，按自己的研究任务调整步骤、分支、工具与参考对象。图中展示的是已搭建的 1PGA 流程。
 
 ![Protein Studio 的三维视图与五条编辑轨道](docs/images/protein-studio-zh.jpg)
 
@@ -17,7 +17,7 @@ Protein Studio 将三维视图与序列、三维坐标、二级结构、SASA、�
 | 功能 | 可以做什么 |
 |---|---|
 | **画布编排** | 拖放节点、连接端口、组织分支，用子流程进行逐项处理和多轮迭代。 |
-| **Protein Studio** | 直接编辑五条轨道，插入、删除或清空残基位置，查看和调整已有三维坐标；保留修改标记，支持撤销和恢复。 |
+| **Protein Studio** | 直接编辑五条轨道，插入、删除或清空残基位置，查看和调整已有三维坐标；保留修改标记，支持撤销、重做与恢复已删除位置。 |
 | **生成与折叠** | 使用 ESM3 补全或生成蛋白质，使用 ProteinMPNN 进行骨架条件设计，通过 ESMFold2 或 SimpleFold 预测结构。 |
 | **比较与评价** | 叠合候选与参考结构、计算 TM-score 等指标，评价可溶性和序列与骨架适配性；使用 ESMC 计算表征。 |
 | **筛选与迭代** | 按已有指标设置条件、排序和数量上限，把选中结果交给后续节点或下一轮设计。 |
@@ -96,4 +96,4 @@ uv sync --locked --extra dev
 .venv/bin/python -m build --no-isolation
 ```
 
-源码包也包含画布和 Studio 的前端源码。修改 Studio 后，先在 `modules/sequence_edit` 运行 `npm ci && npm run build` 更新模块入口，再打 Python 包。在 `webui` 运行 `npm ci && npm run build` 可将画布构建到 `webui/dist/`。本地模型资源见[本地模型路径与执行入口](docs/local-models.md)。
+源码包也包含画布和 Studio 的前端源码。修改 Studio 后，先在 `modules/sequence_edit` 运行 `npm ci && npm run build` 更新模块入口，再打 Python 包。在 `webui` 运行 `npm ci && npm run build` 可将画布构建到 `webui/dist/`。本地模型配置见[使用本地工具](docs/getting-started.md#使用本地工具)，独占硬件资源的执行锁入口见[本地模型执行入口](docs/local-models.md)。

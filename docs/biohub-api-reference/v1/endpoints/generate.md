@@ -43,4 +43,5 @@
 
 - `track` 的页面候选为 `sequence`、`structure`、`secondary_structure`、`sasa`、`function`；该限制只出现在说明文字中，来源数据未提供机器枚举。
 - `num_steps` 除页面范围 `[1, 100]` 外，还要求不大于序列长度；页面提示超过 20 步通常收益递减。
+- `temperature` 的来源表默认值为 `0.5`，而固定 SDK（`GenerationConfig.temperature`）默认值为 `1.0`。
 - `condition_on_coordinates_only=true` 表示用坐标而非 structure token 作为生成条件；`only_compute_backbone_rmsd` 只影响返回的 cRMSD 计算范围。

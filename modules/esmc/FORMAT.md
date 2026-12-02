@@ -38,7 +38,7 @@ For example, a descriptor for a two-component mean may be
 The bytes `00 00 80 40 00 00 c0 40` encode `[4, 6]`.
 
 Python consumers may use `read_manifest(package)` and
-`read_page(package, descriptor, page_index)` from `modules.esmc.formats`.
+`read_page(package, descriptor, page)` from `modules.esmc.formats`.
 `read_array` explicitly materializes all pages for consumers that need a full
 array. Independent consumers can use the format above without importing the
 module. The React viewer fetches one numeric page at a time, offers eight-column

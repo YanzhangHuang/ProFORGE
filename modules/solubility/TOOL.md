@@ -1,6 +1,6 @@
 # Sequence solubility tools
 
-Add **Evaluate solubility**, bind an existing `workbench.sequence` package to its sequence input, choose an evaluator and set its tool parameters through the host's tool selector and parameter form. The node evaluates complete canonical protein sequences. Results contain actual values and meanings, with the original object identity and source correspondence. See [the public format](FORMAT.md). The result viewer displays each object's method, values, units and source.
+Add **Evaluate solubility**, bind an existing `workbench.sequence` package to its sequence input, choose an evaluator and set its tool parameters through the host's tool selector and parameter form. The node evaluates complete canonical protein sequences. Results contain actual values and meanings, with the original object identity and source correspondence. See [the public format](FORMAT.md). The result viewer displays each object's method, values, units, meanings, sequence and parameters.
 
 ## Deployment settings
 
