@@ -326,9 +326,13 @@ const messages = {
     "zh-CN": "关闭项目",
     "en": "Close projects"
   },
-  "open_example": {
-    "zh-CN": "打开示例",
-    "en": "Open example"
+  "example_project": {
+    "zh-CN": "示例工程",
+    "en": "Example project"
+  },
+  "my_projects": {
+    "zh-CN": "我的项目",
+    "en": "My projects"
   },
   "project_name": {
     "zh-CN": "项目名称",
@@ -686,7 +690,7 @@ export default function App() {
       setModuleError(t("module_refresh_failed", {"0": errorText(failure)}))
     }
   }
-  useEffect(() => { refresh().then(() => openTutorial(true)).catch(fail) }, [])
+  useEffect(() => { refresh().then(() => openTutorial()).catch(fail) }, [])
   useEffect(() => {
     liveProject.current = true
     function dispose() {
@@ -763,13 +767,13 @@ export default function App() {
     if (!currentProject.current || !flowAt(currentProject.current.flow, path)) return
     scopePathNow.current = path; setScopePath(path); setConnection({source:'',source_port:'',target:'',target_port:''})
   }
-  async function openTutorial(automatic = false) {
+  async function openTutorial() {
     if (!liveProject.current) return
     const request = opening.current
     const example = await client.tutorial()
     if (!liveProject.current) return
-    if (automatic && (request !== opening.current || currentProject.current)) return
-    await open(example.id, undefined, automatic)
+    if (request !== opening.current || currentProject.current) return
+    await open(example.id, undefined, true)
   }
   async function open(id: string, approvedRevision?: number, preserveError = false) {
     if (!liveProject.current) return
@@ -1179,7 +1183,7 @@ export default function App() {
               }
               changeFlow(apply, path)
             } catch (failure) {
-              if (received.project_id === 'tutorial') await client.discardDraftInput(received.id)
+              if (transfer) await client.discardDraftInput(received.id)
               throw failure
             }
             if (project!.tutorial) draftInputs.current.push(received)
@@ -1291,7 +1295,11 @@ export default function App() {
     <button aria-expanded={resultsOpen} onClick={()=>setResultsOpen(!resultsOpen)}>{t("results")}</button><button disabled={!project||locked||saving||waitingForTeachingInputs} onClick={()=>save().catch(fail)}>{saving?t("saving"):t("save")}</button><button className="primary" disabled={!project||locked||saving||waitingForTeachingInputs} onClick={()=>run().catch(fail)}>{t("run_3")}</button>{running&&<button disabled={submittingRun.current||!cancellableRuns.length} onClick={()=>void cancelRun()}>{t("stop")}</button>}</header>
     {([{ message: error, dismiss: setError }, { message: moduleError, dismiss: setModuleError }, { message: projectListError, dismiss: setProjectListError }]).map(({ message, dismiss }, index) => message && <div key={index} role="alert" className="error">{message}<button aria-label={t("dismiss")} onClick={() => dismiss('')}>×</button></div>)}
     {notice&&<p role="status">{notice}</p>}
-    {managementOpen&&<aside className="workbench-management" aria-label={t("project")}><div className="panel-heading"><h2>{t("project")}</h2><button aria-label={t("close_projects")} onClick={()=>setManagementOpen(false)}>×</button></div><button disabled={projectBusy} onClick={()=>{void openTutorial().then(()=>setManagementOpen(false)).catch(fail)}}>{t("open_example")}</button><form onSubmit={e=>{e.preventDefault();void createProject().then(()=>setManagementOpen(false)).catch(fail)}}><label>{t("project_name")}<input value={projectName} onChange={e=>setProjectName(e.target.value)}/></label><button disabled={projectBusy}>{t("create")}</button></form><ul>{projects.map(item=><li key={item.id}><button disabled={projectBusy} onClick={()=>open(item.id).then(()=>setManagementOpen(false)).catch(fail)}>{item.name}</button></li>)}</ul></aside>}
+    {managementOpen&&<aside className="workbench-management" aria-label={t("project")}><div className="panel-heading"><h2>{t("project")}</h2><button aria-label={t("close_projects")} onClick={()=>setManagementOpen(false)}>×</button></div>
+      <h3>{t("example_project")}</h3>
+      {projects.filter(item => item.tutorial).map(item => <button key={item.id} disabled={projectBusy} onClick={() => open(item.id).then(opened => { if (opened) setManagementOpen(false) }).catch(fail)}>{item.name}</button>)}
+      <h3>{t("my_projects")}</h3>
+      <form onSubmit={e=>{e.preventDefault();void createProject().then(()=>setManagementOpen(false)).catch(fail)}}><label>{t("project_name")}<input value={projectName} onChange={e=>setProjectName(e.target.value)}/></label><button disabled={projectBusy}>{t("create")}</button></form><ul>{projects.filter(item=>!item.tutorial).map(item=><li key={item.id}><button disabled={projectBusy} onClick={()=>open(item.id).then(()=>setManagementOpen(false)).catch(fail)}>{item.name}</button></li>)}</ul></aside>}
     {modulesOpen&&<aside className="workbench-management" aria-label={t("modules")}><div className="panel-heading"><h2>{t("modules")}</h2><button aria-label={t("close_modules")} onClick={()=>setModulesOpen(false)}>×</button></div><ModuleManagement modules={catalog.modules} sharedSettings={catalog.shared_settings ?? []} disabled={locked} refresh={refresh} invalidateRefresh={invalidateRefresh} fail={fail}/></aside>}
     {moduleAction&&<aside className="workbench-management"><div className="panel-heading"><h2>{text(extensions.actions?.find(action=>action.id===moduleAction)?.name)}</h2><button aria-label={t("close_action")} onClick={()=>setModuleAction('')}>×</button></div>{extensions.actions?.filter(action=>action.id===moduleAction).map(action=><ExtensionBoundary key={action.id}><action.component host={host}/></ExtensionBoundary>)}</aside>}
     <main>{waitingForTeachingInputs&&<p role="status">{t("loading_input_files")}</p>}{project&&<>
@@ -1376,7 +1384,7 @@ export default function App() {
               <button disabled={locked} onClick={() => void useResult(true).catch(fail)}>{t('append_source')}</button>}
               <button disabled={locked || !resultPort} onClick={() => void useResult(false).catch(fail)}>{t(resultTarget?.sources[usePort]?.length ? 'replace_sources' : 'apply')}</button></details></div>
             {extensions.resultActions?.map(action=><details key={action.id}><summary>{text(action.name)}</summary><ExtensionBoundary><action.component host={host} packages={[selected]}/></ExtensionBoundary></details>)}
-            <details><summary>{t("use_in_another_project")}</summary><select aria-label={t("target_project")} value={adoptionTarget} disabled={adopting} onChange={e=>setAdoptionTarget(e.target.value)}><option value="">{t("select_project")}</option>{projects.filter(item=>item.id!==project.id).map(item=><option key={item.id} value={item.id}>{text(item.name)}</option>)}</select><button disabled={!adoptionTarget||adopting} onClick={()=>void adopt()}>{adopting?t("applying"):t("apply")}</button></details>
+            <details><summary>{t("use_in_another_project")}</summary><select aria-label={t("target_project")} value={adoptionTarget} disabled={adopting} onChange={e=>setAdoptionTarget(e.target.value)}><option value="">{t("select_project")}</option>{projects.filter(item=>!item.tutorial && item.id!==project.id).map(item=><option key={item.id} value={item.id}>{text(item.name)}</option>)}</select><button disabled={!adoptionTarget||adopting} onClick={()=>void adopt()}>{adopting?t("applying"):t("apply")}</button></details>
             <details><summary>{t("files")}</summary><ul>{selected.files.map(key=><li key={key}><a href={client.fileUrl(selected.id,key)} download>{key}</a></li>)}</ul></details>
           </section>}
         </aside>}

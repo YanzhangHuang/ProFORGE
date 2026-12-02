@@ -312,39 +312,47 @@ class Workbench:
         return self._put("project", {"id": uuid4().hex, "name": name, "flow": {"nodes": []}, "layout": {}})
 
     def list_projects(self):
-        return [self.get_project(record["id"]) for record in self._records("project") if not record.get("tutorial")]
+        example = self.tutorial()
+        personal = [self.get_project(record["id"]) for record in self._records("project") if not record.get("tutorial")]
+        return [example, *personal]
 
     def tutorial(self):
-        """Open the bundled example without granting writes to its original files."""
+        """Install the bundled project and its recorded results on first open."""
+        from zipfile import ZipFile
         from protein_workbench_public import resources
-        from .storage import receive
-        from protein_workbench_public.module_api import Delivery
+
+        project_id = "tutorial-1pga"
         directory = Path(resources.__file__).parent / "tutorial"
-        with (self._locks / "tutorial").open("a+b") as lock:
+        with (self._locks / project_id).open("a+b") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            if not any(record["id"] == "tutorial" for record in self._records("project")):
-                template = json.loads((directory / "project.json").read_text())
-                project = {"id": "tutorial", "tutorial": True, "name": template["name"], "flow": template["flow"], "layout": template["layout"]}
-                received = []
-                try:
-                    identities = {}
-                    for key, description in template["inputs"].items():
-                        record = receive(project["id"], Delivery(**description), directory, self._packages)
-                        record["role"] = "input"
-                        received.append(record)
-                        identities[key] = record["id"]
-                    from .flow import package_references
-                    for owner, key in package_references(project["flow"]):
-                        owner[key] = identities[owner[key]]
-                    with self._connect() as connection:
-                        for record in received:
-                            self._write(connection, "package", record)
-                        self._write(connection, "project", project)
-                except BaseException:
-                    for record in received:
-                        shutil.rmtree(self._packages / record["id"], ignore_errors=True)
-                    raise
-        return self.get_project("tutorial")
+            with self._connect() as connection:
+                installed = connection.execute(
+                    "SELECT 1 FROM records WHERE kind='project' AND id=?", (project_id,)
+                ).fetchone()
+                if installed is None:
+                    example = json.loads((directory / "project.json").read_text())
+                    created = []
+                    try:
+                        with ZipFile(directory / "1pga.zip") as archive:
+                            for package in example["packages"]:
+                                folder = self._packages / package["id"]
+                                # Reserved example IDs allow retry after an interrupted first open.
+                                folder.mkdir(exist_ok=True)
+                                created.append(folder)
+                                for index in range(len(package["files"])):
+                                    member = f"{package['id']}/{index}"
+                                    with archive.open(member) as source, (folder / str(index)).open("wb") as dest:
+                                        shutil.copyfileobj(source, dest)
+                                self._write(connection, "package", package)
+                        for run in example["runs"]:
+                            self._write(connection, "run", run)
+                        self._write(connection, "project", example["project"])
+                        connection.commit()
+                    except BaseException:
+                        for folder in created:
+                            shutil.rmtree(folder, ignore_errors=True)
+                        raise
+        return self.get_project(project_id)
 
     def copy_project(self, source_id, name, flow=None, layout=None, input_packages=None):
         """Copy project inputs and selected results without unrelated run outputs."""

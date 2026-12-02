@@ -73,10 +73,8 @@ ProFORGE never downloads model weights automatically. Configure credentials and 
 - **Local models & tools (ESMFold2, ESM3, ESMC, SimpleFold, ProteinMPNN, SoluProt / Protein-Sol)**: set shared defaults (`PROFORGE_PYTHON`, `PROFORGE_DEVICE`) in **Shared settings → Local runtime defaults** (or `.env`), then configure each model's local paths. See [Getting started and tool configuration](docs/getting-started.en.md) for required files and upstream weight sources.
 - **Zero-model features**: importing sequences/structures, editing in Protein Studio, TM-align comparison, metric analysis, filtering and collections work immediately without any API key or local weights.
 
-1. The app opens a **structure prediction example** with a sequence input.
-2. Follow [First use and tool setup](docs/getting-started.en.md) to install computation dependencies, choose Biohub or a local tool, and configure its module.
-3. Click **Save** in the top bar to create your own project from the example.
-4. Click **Run**, then open **Results** from a node or the top bar.
+1. The app opens the **1PGA example project** shown in the README. Open **Results** to inspect the recorded runs or **Protein Studio** to explore the saved edit.
+2. Click **Save** to create your own copy. To run the original workflow again, configure Biohub and local ProteinMPNN, then click **Run**.
 
 Use the language selector in the top bar to switch between English and Chinese.
 

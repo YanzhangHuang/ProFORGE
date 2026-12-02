@@ -73,10 +73,8 @@ ProFORGE 不会自动下载模型权重。你可以在**应用内**（左上角�
 - **本地模型与工具（ESMFold2、ESM3、ESMC、SimpleFold、ProteinMPNN、SoluProt / Protein-Sol）**：在**共享服务与环境设置 → 本地运行环境（默认）**（或 `.env` 中的 `PROFORGE_PYTHON`、`PROFORGE_DEVICE`）配置默认环境，再填写各模型路径；详细字段与权重来源见[首次使用与工具配置](docs/getting-started.md)。
 - **零模型配置即可使用**：序列/结构导入、Protein Studio 编辑、TM-align 结构比较、指标分析、筛选与集合操作均无需 API Key 或本地权重。
 
-1. 应用默认打开一个带序列输入的**结构预测教学示例**。
-2. 按[首次使用与工具配置](docs/getting-started.md)安装计算依赖，选择 Biohub 或本地工具并填写模块设置。
-3. 点击顶栏的**保存**，将教学示例保存为自己的项目。
-4. 点击**运行**，从节点或顶栏的**结果**查看输出。
+1. 应用默认打开 README 截图中的 **1PGA 示例工程**。点击**结果**可查看已完成运行，打开 **Protein Studio** 可查看保存的编辑。
+2. 点击**保存**创建自己的副本。如需重新运行原流程，请配置 Biohub 和本地 ProteinMPNN，然后点击**运行**。
 
 界面右上角可切换语言。
 

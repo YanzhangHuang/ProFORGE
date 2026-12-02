@@ -2,9 +2,9 @@
 
 **English** · [中文](getting-started.md) · [Back to README](../README.md)
 
-Start the application using the README instructions. On first launch, the app installs the official modules and opens a structure-prediction tutorial with a sequence input. Use it for your first folding run. The README screenshots show a separately assembled, multistage workflow.
+The app opens the 1PGA project shown in the README. You can reopen the example from the project menu under **New / Open**. Open **Results** to see the structure comparisons from the second run, or open **Protein Studio** to inspect the saved edit. Browsing the example requires no model weights or API key.
 
-## Run your first prediction
+## Run the 1PGA example again
 
 ### 1. Install computation dependencies
 
@@ -25,6 +25,8 @@ You only need to configure your Biohub API key **once**; it is shared by ESMFold
 
 Resolution priority is **In-app saved settings > Environment variables > Defaults**. Saved credentials are redacted on read and never returned in plaintext to the browser.
 
+The example uses Biohub for ESM3 and ESMFold2. Configure local ProteinMPNN using the paths listed under **Use local tools** below.
+
 | Tool | Module | Purpose |
 |---|---|---|
 | ESMFold2 · Biohub | Structure prediction | Predict a 3D structure from a complete sequence |
@@ -35,7 +37,7 @@ Module and shared settings configure service connections and model deployment. S
 
 ### 3. Save, run, and inspect
 
-Click **Save** in the top bar to save the tutorial as your own project, then click **Run**. Open **Results**, choose the run and node, and inspect the resulting 3D structure and output files.
+Click **Save** to create your own copy with the canvas and editing inputs. Its run history starts empty. After configuring the tools, click **Run**.
 
 ## Use local tools
 

@@ -1,8 +1,1911 @@
 {
-  "name": "Teaching example: structure prediction",
-  "flow": {
-    "nodes": [{"id": "predict", "type": "workbench.predict", "parameters": {}, "sources": {"sequence": [{"kind": "package", "id": "sequence"}]}, "tools": {"predictor": "workbench.esmfold2.local"}, "tool_parameters": {"predictor": {"seed": 0}}}]
+  "project": {
+    "id": "tutorial-1pga",
+    "name": "1PGA · ESM3 → ESMFold2 → ProteinMPNN",
+    "flow": {
+      "nodes": [
+        {
+          "id": "import",
+          "type": "workbench.import_structure",
+          "parameters": {
+            "models": 1
+          },
+          "sources": {
+            "file": [
+              {
+                "kind": "package",
+                "id": "1pga-22a37ad7179b402b9dc4326f858b05a4"
+              }
+            ]
+          }
+        },
+        {
+          "id": "studio",
+          "type": "workbench.edit_sequence",
+          "document": "1pga-38d2c62dbc2045cc9acbc16b907d3ef2",
+          "sources": {
+            "source": [
+              {
+                "kind": "output",
+                "node": "import",
+                "port": "structures"
+              }
+            ]
+          }
+        },
+        {
+          "id": "esm3",
+          "type": "workbench.complete_sequence",
+          "parameters": {
+            "samples": 4
+          },
+          "tools": {
+            "esm3": "workbench.esm3.biohub"
+          },
+          "tool_parameters": {
+            "esm3": {
+              "num_steps": 20,
+              "temperature": 1.0,
+              "temperature_annealing": true,
+              "condition_on_coordinates_only": true
+            }
+          },
+          "sources": {
+            "sequence": [
+              {
+                "kind": "output",
+                "node": "studio",
+                "port": "sequence"
+              }
+            ],
+            "coordinates": [
+              {
+                "kind": "output",
+                "node": "studio",
+                "port": "coordinates"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sequence1",
+          "type": "workbench.esm3_sequence",
+          "parameters": {
+            "chain_index": 0
+          },
+          "sources": {
+            "generated": [
+              {
+                "kind": "output",
+                "node": "esm3",
+                "port": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fold1",
+          "type": "workbench.predict",
+          "tools": {
+            "predictor": "workbench.esmfold2.remote"
+          },
+          "tool_parameters": {
+            "predictor": {
+              "model": "esmfold2-fast-2026-05",
+              "num_loops": 20,
+              "num_sampling_steps": 100
+            }
+          },
+          "sources": {
+            "sequence": [
+              {
+                "kind": "output",
+                "node": "sequence1",
+                "port": "sequence"
+              }
+            ]
+          }
+        },
+        {
+          "id": "compare1",
+          "type": "workbench.compare",
+          "parameters": {
+            "subject_selection": {
+              "chains": [
+                "A"
+              ]
+            },
+            "reference_selection": {
+              "chains": [
+                "A"
+              ]
+            }
+          },
+          "sources": {
+            "subject": [
+              {
+                "kind": "output",
+                "node": "fold1",
+                "port": "structure"
+              }
+            ],
+            "reference": [
+              {
+                "kind": "output",
+                "node": "import",
+                "port": "structures"
+              }
+            ]
+          }
+        },
+        {
+          "id": "filter1",
+          "type": "workbench.filter",
+          "parameters": {
+            "sort": {
+              "evaluation": {
+                "metric": "tm_reference",
+                "method": {
+                  "name": "TM-align",
+                  "tmtools": "0.3.0",
+                  "algorithm": "20210224",
+                  "scope": "selected single protein chain C-alpha alignment; complete original structures retained, other components excluded from metrics",
+                  "parameters": {}
+                },
+                "region": {
+                  "subject": {
+                    "chains": [
+                      "A"
+                    ]
+                  },
+                  "reference": {
+                    "chains": [
+                      "A"
+                    ]
+                  }
+                },
+                "reference_mode": "provided_evaluations"
+              },
+              "direction": "descending"
+            },
+            "limit": 2
+          },
+          "sources": {
+            "candidates": [
+              {
+                "kind": "output",
+                "node": "fold1",
+                "port": "structure"
+              }
+            ],
+            "evaluations": [
+              {
+                "kind": "output",
+                "node": "compare1",
+                "port": "comparison"
+              }
+            ]
+          }
+        },
+        {
+          "id": "backbones",
+          "type": "workbench.collection.extract_structures",
+          "sources": {
+            "collection": [
+              {
+                "kind": "output",
+                "node": "filter1",
+                "port": "collection"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mpnn",
+          "type": "workbench.design_backbone",
+          "tools": {
+            "mpnn": "workbench.proteinmpnn.local"
+          },
+          "tool_parameters": {
+            "mpnn": {
+              "num_seq_per_target": 3,
+              "batch_size": 1,
+              "sampling_temp": [
+                0.1
+              ],
+              "seed": 42
+            }
+          },
+          "sources": {
+            "structure": [
+              {
+                "kind": "output",
+                "node": "backbones",
+                "port": "structures"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sequence2",
+          "type": "workbench.proteinmpnn_chain_sequence",
+          "parameters": {
+            "chain": "A"
+          },
+          "sources": {
+            "design": [
+              {
+                "kind": "output",
+                "node": "mpnn",
+                "port": "design"
+              }
+            ]
+          }
+        },
+        {
+          "id": "fold2",
+          "type": "workbench.predict",
+          "tools": {
+            "predictor": "workbench.esmfold2.remote"
+          },
+          "tool_parameters": {
+            "predictor": {
+              "model": "esmfold2-fast-2026-05",
+              "num_loops": 20,
+              "num_sampling_steps": 100
+            }
+          },
+          "sources": {
+            "sequence": [
+              {
+                "kind": "output",
+                "node": "sequence2",
+                "port": "sequence"
+              }
+            ]
+          }
+        },
+        {
+          "id": "compare2",
+          "type": "workbench.compare",
+          "parameters": {
+            "subject_selection": {
+              "chains": [
+                "A"
+              ]
+            },
+            "reference_selection": {
+              "chains": [
+                "A"
+              ]
+            }
+          },
+          "sources": {
+            "subject": [
+              {
+                "kind": "output",
+                "node": "fold2",
+                "port": "structure"
+              }
+            ],
+            "reference": [
+              {
+                "kind": "output",
+                "node": "import",
+                "port": "structures"
+              }
+            ]
+          }
+        },
+        {
+          "id": "filter2",
+          "type": "workbench.filter",
+          "parameters": {
+            "sort": {
+              "evaluation": {
+                "metric": "tm_reference",
+                "method": {
+                  "name": "TM-align",
+                  "tmtools": "0.3.0",
+                  "algorithm": "20210224",
+                  "scope": "selected single protein chain C-alpha alignment; complete original structures retained, other components excluded from metrics",
+                  "parameters": {}
+                },
+                "region": {
+                  "subject": {
+                    "chains": [
+                      "A"
+                    ]
+                  },
+                  "reference": {
+                    "chains": [
+                      "A"
+                    ]
+                  }
+                },
+                "reference_mode": "provided_evaluations"
+              },
+              "direction": "descending"
+            },
+            "limit": 2
+          },
+          "sources": {
+            "candidates": [
+              {
+                "kind": "output",
+                "node": "fold2",
+                "port": "structure"
+              }
+            ],
+            "evaluations": [
+              {
+                "kind": "output",
+                "node": "compare2",
+                "port": "comparison"
+              }
+            ]
+          }
+        },
+        {
+          "id": "final_structures",
+          "type": "workbench.collection.extract_structures",
+          "sources": {
+            "collection": [
+              {
+                "kind": "output",
+                "node": "filter2",
+                "port": "collection"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "layout": {
+      "import": {
+        "x": 60,
+        "y": 100
+      },
+      "studio": {
+        "x": 480,
+        "y": 100
+      },
+      "esm3": {
+        "x": 900,
+        "y": 100
+      },
+      "sequence1": {
+        "x": 1320,
+        "y": 100
+      },
+      "fold1": {
+        "x": 1740,
+        "y": 100
+      },
+      "compare1": {
+        "x": 2160,
+        "y": 100
+      },
+      "filter1": {
+        "x": 2580,
+        "y": 100
+      },
+      "backbones": {
+        "x": 60,
+        "y": 780
+      },
+      "mpnn": {
+        "x": 480,
+        "y": 780
+      },
+      "sequence2": {
+        "x": 900,
+        "y": 780
+      },
+      "fold2": {
+        "x": 1320,
+        "y": 780
+      },
+      "compare2": {
+        "x": 1740,
+        "y": 780
+      },
+      "filter2": {
+        "x": 2160,
+        "y": 780
+      },
+      "final_structures": {
+        "x": 2580,
+        "y": 780
+      }
+    },
+    "tutorial": true
   },
-  "layout": {"predict": {"x": 24, "y": 32}},
-  "inputs": {"sequence": {"format": "workbench.sequence", "entry": "sequence.json", "files": {"sequence.json": "sequence.json"}}}
+  "packages": [
+    {
+      "id": "1pga-22a37ad7179b402b9dc4326f858b05a4",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.structure_file",
+      "entry": "manifest.json",
+      "files": [
+        "manifest.json",
+        "original"
+      ],
+      "role": "input"
+    },
+    {
+      "id": "1pga-86c9ad526af44e76a259fe990f8ecb04",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.structure_set",
+      "entry": "manifest.json",
+      "files": [
+        "original.pdb",
+        "model-1.pdb",
+        "model-1.atoms.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-3a64ed4f99014c239d3a0ef61ef0111f",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.protein",
+      "entry": "edited.json",
+      "files": [
+        "b7d77864d25846719cb4bfdef0535c70/original.pdb",
+        "b7d77864d25846719cb4bfdef0535c70/model-1.pdb",
+        "b7d77864d25846719cb4bfdef0535c70/model-1.atoms.json",
+        "b7d77864d25846719cb4bfdef0535c70/manifest.json",
+        "target.cif",
+        "edited.json",
+        "editor.json",
+        "view.json"
+      ],
+      "role": "input"
+    },
+    {
+      "id": "1pga-dfdc3d08e44647f5b861d67bb9b3862e",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.structure_set",
+      "entry": "manifest.json",
+      "files": [
+        "original.pdb",
+        "model-1.pdb",
+        "model-1.atoms.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-a6c9c62f57f94e3da0c6553c627dec93",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.protein",
+      "entry": "edited.json",
+      "files": [
+        "b7d77864d25846719cb4bfdef0535c70/original.pdb",
+        "b7d77864d25846719cb4bfdef0535c70/model-1.pdb",
+        "b7d77864d25846719cb4bfdef0535c70/model-1.atoms.json",
+        "b7d77864d25846719cb4bfdef0535c70/manifest.json",
+        "target.cif",
+        "edited.json",
+        "editor.json",
+        "view.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-2410f04efbb84a4289f92a881997dbcd",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.sequence",
+      "entry": "sequence.json",
+      "files": [
+        "sequence.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-261a52b753cd457da53af60bdc1d3372",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.coordinates",
+      "entry": "coordinates.json",
+      "files": [
+        "coordinates.json",
+        "coordinates.cif",
+        "coordinates.atoms.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-4ff8a15935f24efebbf605610235c71c",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.secondary_structure",
+      "entry": "secondary_structure.json",
+      "files": [
+        "secondary_structure.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-b869b85263eb487bb1be4dea018f380b",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.sasa",
+      "entry": "sasa.json",
+      "files": [
+        "sasa.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-40f48bb32c474064a4cf2a06e51b1948",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.function_annotations",
+      "entry": "function_annotations.json",
+      "files": [
+        "function_annotations.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-14e54c25a99e4477bde4b140840008d2",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.esm3_generation",
+      "entry": "generation-43ea1a0086a242a9a0af74c52f9e809c.json",
+      "files": [
+        "native/c653ecca3b914bca9cbc57c3b2428b91.json",
+        "native/0c1902f711be4613926192fdd14b2071.json",
+        "native/fe85f4e6493046f9a6452660fb3b6f95.json",
+        "native/a158bcc9da7b4db19127716d174b56cc.json",
+        "generation-43ea1a0086a242a9a0af74c52f9e809c.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-c71ea405244c4a91b02894b5b8c279bf",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.sequence",
+      "entry": "sequence.json",
+      "files": [
+        "sequence.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-272be497546e4b0fb3dbefb934529b84",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.prediction",
+      "entry": "manifest.json",
+      "files": [
+        "structure.pdb",
+        "confidence.json",
+        "objects/1/structure.pdb",
+        "objects/1/confidence.json",
+        "objects/2/structure.pdb",
+        "objects/2/confidence.json",
+        "objects/3/structure.pdb",
+        "objects/3/confidence.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-110b3465cd84410bb822012efe442311",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-76c6a10893fb490388f08aad758371a4",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-7a507f83ea8c4efb89ae29f20a73d9fb",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-f1a675c1a71b4b059f26cefe47410efe",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-9d09139071ca4e35a7de16762e3fb2ad",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.collection",
+      "entry": "manifest.json",
+      "files": [
+        "files/0",
+        "files/1",
+        "records/0.json",
+        "files/2",
+        "files/3",
+        "records/1.json",
+        "files/4",
+        "files/5",
+        "files/6",
+        "records/2.json",
+        "files/7",
+        "files/8",
+        "files/9",
+        "records/3.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-9c90ca11ae554214974f6f6e7a2bb2ab",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.structure_set",
+      "entry": "manifest.json",
+      "files": [
+        "structures/0.pdb",
+        "original/0/0",
+        "original/0/1",
+        "original/0/2",
+        "original/0/3",
+        "original/0/4",
+        "original/0/5",
+        "original/0/6",
+        "original/0/7",
+        "original/0/8",
+        "structures/0.atoms.json",
+        "structures/1.pdb",
+        "original/1/0",
+        "original/1/1",
+        "original/1/2",
+        "original/1/3",
+        "original/1/4",
+        "original/1/5",
+        "original/1/6",
+        "original/1/7",
+        "original/1/8",
+        "structures/1.atoms.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-70c7b95d0ad541dbae64dda929b75efe",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.proteinmpnn_design",
+      "entry": "mpnn-4a780063a232472eab8b824c68428f5a.json",
+      "files": [
+        "structures/0.pdb",
+        "original/0/0",
+        "original/0/1",
+        "original/0/2",
+        "original/0/3",
+        "original/0/4",
+        "original/0/5",
+        "original/0/6",
+        "original/0/7",
+        "original/0/8",
+        "structures/0.atoms.json",
+        "structures/1.pdb",
+        "original/1/0",
+        "original/1/1",
+        "original/1/2",
+        "original/1/3",
+        "original/1/4",
+        "original/1/5",
+        "original/1/6",
+        "original/1/7",
+        "original/1/8",
+        "structures/1.atoms.json",
+        "manifest.json",
+        "mpnn-4a780063a232472eab8b824c68428f5a.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-1935b63f4362433daaf8e58fd0c672d8",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.sequence",
+      "entry": "manifest.json",
+      "files": [
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-c69c1aae73d146ccb1c700f14b8de50b",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.prediction",
+      "entry": "manifest.json",
+      "files": [
+        "structure.pdb",
+        "confidence.json",
+        "objects/1/structure.pdb",
+        "objects/1/confidence.json",
+        "objects/2/structure.pdb",
+        "objects/2/confidence.json",
+        "objects/3/structure.pdb",
+        "objects/3/confidence.json",
+        "objects/4/structure.pdb",
+        "objects/4/confidence.json",
+        "objects/5/structure.pdb",
+        "objects/5/confidence.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-229c781778284668b7d9848d01ef2107",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-4ea29de4900948f79f3ad200be9e484e",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-8b76093a47d94b8f96330eee9d897ab0",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-a2243101ad484ee18a2d60c574a9b1de",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-c88fddbee337474bb7bbc5585094aca3",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-ab8ac14081df4f03ab2a1b46420e1494",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.comparison",
+      "entry": "manifest.json",
+      "files": [
+        "subject.pdb",
+        "reference.pdb",
+        "overlay.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-bca0330547ad4404b322c4d843dcf50f",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.collection",
+      "entry": "manifest.json",
+      "files": [
+        "files/0",
+        "files/1",
+        "records/0.json",
+        "files/2",
+        "files/3",
+        "records/1.json",
+        "files/4",
+        "files/5",
+        "files/6",
+        "records/2.json",
+        "files/7",
+        "files/8",
+        "files/9",
+        "records/3.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-e32e0c577dd24e8486c5a7a17c08f206",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.structure_set",
+      "entry": "manifest.json",
+      "files": [
+        "structures/0.pdb",
+        "original/0/0",
+        "original/0/1",
+        "original/0/2",
+        "original/0/3",
+        "original/0/4",
+        "original/0/5",
+        "original/0/6",
+        "original/0/7",
+        "original/0/8",
+        "original/0/9",
+        "original/0/10",
+        "original/0/11",
+        "original/0/12",
+        "structures/0.atoms.json",
+        "structures/1.pdb",
+        "original/1/0",
+        "original/1/1",
+        "original/1/2",
+        "original/1/3",
+        "original/1/4",
+        "original/1/5",
+        "original/1/6",
+        "original/1/7",
+        "original/1/8",
+        "original/1/9",
+        "original/1/10",
+        "original/1/11",
+        "original/1/12",
+        "structures/1.atoms.json",
+        "manifest.json"
+      ],
+      "role": "output"
+    },
+    {
+      "id": "1pga-101928b3110c47febe27eade226e7013",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.protein",
+      "entry": "edited.json",
+      "files": [
+        "b7d77864d25846719cb4bfdef0535c70/original.pdb",
+        "b7d77864d25846719cb4bfdef0535c70/model-1.pdb",
+        "b7d77864d25846719cb4bfdef0535c70/model-1.atoms.json",
+        "b7d77864d25846719cb4bfdef0535c70/manifest.json",
+        "target.cif",
+        "edited.json",
+        "editor.json",
+        "view.json"
+      ],
+      "role": "input"
+    },
+    {
+      "id": "1pga-38d2c62dbc2045cc9acbc16b907d3ef2",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.protein",
+      "entry": "edited.json",
+      "files": [
+        "a4615be78388465f8fa93e1e2a0e905b/original.pdb",
+        "a4615be78388465f8fa93e1e2a0e905b/model-1.pdb",
+        "a4615be78388465f8fa93e1e2a0e905b/model-1.atoms.json",
+        "a4615be78388465f8fa93e1e2a0e905b/manifest.json",
+        "target.cif",
+        "edited.json",
+        "editor.json",
+        "view.json"
+      ],
+      "role": "input"
+    },
+    {
+      "id": "1pga-2fee711a66bd4d98b405e2aebdad5204",
+      "project_id": "tutorial-1pga",
+      "format": "workbench.protein",
+      "entry": "edited.json",
+      "files": [
+        "a4615be78388465f8fa93e1e2a0e905b/original.pdb",
+        "a4615be78388465f8fa93e1e2a0e905b/model-1.pdb",
+        "a4615be78388465f8fa93e1e2a0e905b/model-1.atoms.json",
+        "a4615be78388465f8fa93e1e2a0e905b/manifest.json",
+        "target.cif",
+        "edited.json",
+        "editor.json",
+        "view.json"
+      ],
+      "role": "input"
+    }
+  ],
+  "runs": [
+    {
+      "id": "1pga-1071738ee53a4cceac549e6aa67daed9",
+      "project_id": "tutorial-1pga",
+      "status": "succeeded",
+      "nodes": {
+        "import": {
+          "status": "succeeded",
+          "outputs": {
+            "structures": [
+              "1pga-86c9ad526af44e76a259fe990f8ecb04"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        }
+      },
+      "groups": [
+        {
+          "nodes": [
+            "import"
+          ],
+          "diagnostics": []
+        }
+      ],
+      "diagnostics": [],
+      "flow": {
+        "nodes": [
+          {
+            "id": "import",
+            "type": "workbench.import_structure",
+            "parameters": {
+              "models": 1
+            },
+            "sources": {
+              "file": [
+                {
+                  "kind": "package",
+                  "id": "1pga-22a37ad7179b402b9dc4326f858b05a4"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "calls": {
+        "import": {
+          "inputs": {
+            "file": [
+              "1pga-22a37ad7179b402b9dc4326f858b05a4"
+            ]
+          },
+          "parameters": {
+            "models": 1
+          },
+          "tool_parameters": {},
+          "tools": {}
+        }
+      },
+      "scopes": {}
+    },
+    {
+      "id": "1pga-f25ea97b908643a5af71fbce40bf466e",
+      "project_id": "tutorial-1pga",
+      "status": "succeeded",
+      "nodes": {
+        "import": {
+          "status": "succeeded",
+          "outputs": {
+            "structures": [
+              "1pga-dfdc3d08e44647f5b861d67bb9b3862e"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "studio": {
+          "status": "succeeded",
+          "outputs": {
+            "edited": [
+              "1pga-a6c9c62f57f94e3da0c6553c627dec93"
+            ],
+            "sequence": [
+              "1pga-2410f04efbb84a4289f92a881997dbcd"
+            ],
+            "coordinates": [
+              "1pga-261a52b753cd457da53af60bdc1d3372"
+            ],
+            "secondary_structure": [
+              "1pga-4ff8a15935f24efebbf605610235c71c"
+            ],
+            "sasa": [
+              "1pga-b869b85263eb487bb1be4dea018f380b"
+            ],
+            "function_annotations": [
+              "1pga-40f48bb32c474064a4cf2a06e51b1948"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "esm3": {
+          "status": "succeeded",
+          "outputs": {
+            "generated": [
+              "1pga-14e54c25a99e4477bde4b140840008d2"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": {
+            "completed": 4
+          },
+          "progress": [
+            "Completed 1 of 4 sequence generation requests",
+            "Completed 2 of 4 sequence generation requests",
+            "Completed 3 of 4 sequence generation requests",
+            "Completed 4 of 4 sequence generation requests"
+          ]
+        },
+        "sequence1": {
+          "status": "succeeded",
+          "outputs": {
+            "sequence": [
+              "1pga-c71ea405244c4a91b02894b5b8c279bf"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "fold1": {
+          "status": "succeeded",
+          "outputs": {
+            "structure": [
+              "1pga-272be497546e4b0fb3dbefb934529b84"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": {
+            "completed": 4
+          },
+          "progress": [
+            "Completed 1 of 4 predictions",
+            "Completed 2 of 4 predictions",
+            "Completed 3 of 4 predictions",
+            "Completed 4 of 4 predictions"
+          ]
+        },
+        "compare1": {
+          "status": "succeeded",
+          "outputs": {
+            "comparison": [
+              "1pga-110b3465cd84410bb822012efe442311",
+              "1pga-76c6a10893fb490388f08aad758371a4",
+              "1pga-7a507f83ea8c4efb89ae29f20a73d9fb",
+              "1pga-f1a675c1a71b4b059f26cefe47410efe"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "filter1": {
+          "status": "succeeded",
+          "outputs": {
+            "collection": [
+              "1pga-9d09139071ca4e35a7de16762e3fb2ad"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "backbones": {
+          "status": "succeeded",
+          "outputs": {
+            "structures": [
+              "1pga-9c90ca11ae554214974f6f6e7a2bb2ab"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "mpnn": {
+          "status": "succeeded",
+          "outputs": {
+            "design": [
+              "1pga-70c7b95d0ad541dbae64dda929b75efe"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": {
+            "completed": 2,
+            "random_seeds": [
+              830,
+              316
+            ]
+          },
+          "progress": [
+            "Completed 1 of 2 backbone design requests",
+            "Completed 2 of 2 backbone design requests"
+          ]
+        },
+        "sequence2": {
+          "status": "succeeded",
+          "outputs": {
+            "sequence": [
+              "1pga-1935b63f4362433daaf8e58fd0c672d8"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "fold2": {
+          "status": "succeeded",
+          "outputs": {
+            "structure": [
+              "1pga-c69c1aae73d146ccb1c700f14b8de50b"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": {
+            "completed": 6
+          },
+          "progress": [
+            "Completed 1 of 6 predictions",
+            "Completed 2 of 6 predictions",
+            "Completed 3 of 6 predictions",
+            "Completed 4 of 6 predictions",
+            "Completed 5 of 6 predictions",
+            "Completed 6 of 6 predictions"
+          ]
+        },
+        "compare2": {
+          "status": "succeeded",
+          "outputs": {
+            "comparison": [
+              "1pga-229c781778284668b7d9848d01ef2107",
+              "1pga-4ea29de4900948f79f3ad200be9e484e",
+              "1pga-8b76093a47d94b8f96330eee9d897ab0",
+              "1pga-a2243101ad484ee18a2d60c574a9b1de",
+              "1pga-c88fddbee337474bb7bbc5585094aca3",
+              "1pga-ab8ac14081df4f03ab2a1b46420e1494"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "filter2": {
+          "status": "succeeded",
+          "outputs": {
+            "collection": [
+              "1pga-bca0330547ad4404b322c4d843dcf50f"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        },
+        "final_structures": {
+          "status": "succeeded",
+          "outputs": {
+            "structures": [
+              "1pga-e32e0c577dd24e8486c5a7a17c08f206"
+            ]
+          },
+          "diagnostics": [],
+          "continuation": null,
+          "progress": []
+        }
+      },
+      "groups": [
+        {
+          "nodes": [
+            "import",
+            "studio",
+            "esm3",
+            "sequence1",
+            "fold1",
+            "compare1",
+            "filter1",
+            "backbones",
+            "mpnn",
+            "sequence2",
+            "fold2",
+            "compare2",
+            "filter2",
+            "final_structures"
+          ],
+          "diagnostics": []
+        }
+      ],
+      "diagnostics": [],
+      "flow": {
+        "nodes": [
+          {
+            "id": "import",
+            "type": "workbench.import_structure",
+            "parameters": {
+              "models": 1
+            },
+            "sources": {
+              "file": [
+                {
+                  "kind": "package",
+                  "id": "1pga-22a37ad7179b402b9dc4326f858b05a4"
+                }
+              ]
+            }
+          },
+          {
+            "id": "studio",
+            "type": "workbench.edit_sequence",
+            "document": "1pga-3a64ed4f99014c239d3a0ef61ef0111f",
+            "sources": {
+              "source": [
+                {
+                  "kind": "output",
+                  "node": "import",
+                  "port": "structures"
+                }
+              ]
+            }
+          },
+          {
+            "id": "esm3",
+            "type": "workbench.complete_sequence",
+            "parameters": {
+              "samples": 4
+            },
+            "tools": {
+              "esm3": "workbench.esm3.biohub"
+            },
+            "tool_parameters": {
+              "esm3": {
+                "num_steps": 20,
+                "temperature": 1.0,
+                "temperature_annealing": true,
+                "condition_on_coordinates_only": true
+              }
+            },
+            "sources": {
+              "sequence": [
+                {
+                  "kind": "output",
+                  "node": "studio",
+                  "port": "sequence"
+                }
+              ],
+              "coordinates": [
+                {
+                  "kind": "output",
+                  "node": "studio",
+                  "port": "coordinates"
+                }
+              ]
+            }
+          },
+          {
+            "id": "sequence1",
+            "type": "workbench.esm3_sequence",
+            "parameters": {
+              "chain_index": 0
+            },
+            "sources": {
+              "generated": [
+                {
+                  "kind": "output",
+                  "node": "esm3",
+                  "port": "generated"
+                }
+              ]
+            }
+          },
+          {
+            "id": "fold1",
+            "type": "workbench.predict",
+            "tools": {
+              "predictor": "workbench.esmfold2.remote"
+            },
+            "tool_parameters": {
+              "predictor": {
+                "model": "esmfold2-fast-2026-05",
+                "num_loops": 20,
+                "num_sampling_steps": 100
+              }
+            },
+            "sources": {
+              "sequence": [
+                {
+                  "kind": "output",
+                  "node": "sequence1",
+                  "port": "sequence"
+                }
+              ]
+            }
+          },
+          {
+            "id": "compare1",
+            "type": "workbench.compare",
+            "parameters": {
+              "subject_selection": {
+                "chains": [
+                  "A"
+                ]
+              },
+              "reference_selection": {
+                "chains": [
+                  "A"
+                ]
+              }
+            },
+            "sources": {
+              "subject": [
+                {
+                  "kind": "output",
+                  "node": "fold1",
+                  "port": "structure"
+                }
+              ],
+              "reference": [
+                {
+                  "kind": "output",
+                  "node": "import",
+                  "port": "structures"
+                }
+              ]
+            }
+          },
+          {
+            "id": "filter1",
+            "type": "workbench.filter",
+            "parameters": {
+              "sort": {
+                "evaluation": {
+                  "metric": "tm_reference",
+                  "method": {
+                    "name": "TM-align",
+                    "tmtools": "0.3.0",
+                    "algorithm": "20210224",
+                    "scope": "selected single protein chain C-alpha alignment; complete original structures retained, other components excluded from metrics",
+                    "parameters": {}
+                  },
+                  "region": {
+                    "subject": {
+                      "chains": [
+                        "A"
+                      ]
+                    },
+                    "reference": {
+                      "chains": [
+                        "A"
+                      ]
+                    }
+                  },
+                  "reference_mode": "provided_evaluations"
+                },
+                "direction": "descending"
+              },
+              "limit": 2
+            },
+            "sources": {
+              "candidates": [
+                {
+                  "kind": "output",
+                  "node": "fold1",
+                  "port": "structure"
+                }
+              ],
+              "evaluations": [
+                {
+                  "kind": "output",
+                  "node": "compare1",
+                  "port": "comparison"
+                }
+              ]
+            }
+          },
+          {
+            "id": "backbones",
+            "type": "workbench.collection.extract_structures",
+            "sources": {
+              "collection": [
+                {
+                  "kind": "output",
+                  "node": "filter1",
+                  "port": "collection"
+                }
+              ]
+            }
+          },
+          {
+            "id": "mpnn",
+            "type": "workbench.design_backbone",
+            "tools": {
+              "mpnn": "workbench.proteinmpnn.local"
+            },
+            "tool_parameters": {
+              "mpnn": {
+                "num_seq_per_target": 3,
+                "batch_size": 1,
+                "sampling_temp": [
+                  0.1
+                ],
+                "seed": 42
+              }
+            },
+            "sources": {
+              "structure": [
+                {
+                  "kind": "output",
+                  "node": "backbones",
+                  "port": "structures"
+                }
+              ]
+            }
+          },
+          {
+            "id": "sequence2",
+            "type": "workbench.proteinmpnn_chain_sequence",
+            "parameters": {
+              "chain": "A"
+            },
+            "sources": {
+              "design": [
+                {
+                  "kind": "output",
+                  "node": "mpnn",
+                  "port": "design"
+                }
+              ]
+            }
+          },
+          {
+            "id": "fold2",
+            "type": "workbench.predict",
+            "tools": {
+              "predictor": "workbench.esmfold2.remote"
+            },
+            "tool_parameters": {
+              "predictor": {
+                "model": "esmfold2-fast-2026-05",
+                "num_loops": 20,
+                "num_sampling_steps": 100
+              }
+            },
+            "sources": {
+              "sequence": [
+                {
+                  "kind": "output",
+                  "node": "sequence2",
+                  "port": "sequence"
+                }
+              ]
+            }
+          },
+          {
+            "id": "compare2",
+            "type": "workbench.compare",
+            "parameters": {
+              "subject_selection": {
+                "chains": [
+                  "A"
+                ]
+              },
+              "reference_selection": {
+                "chains": [
+                  "A"
+                ]
+              }
+            },
+            "sources": {
+              "subject": [
+                {
+                  "kind": "output",
+                  "node": "fold2",
+                  "port": "structure"
+                }
+              ],
+              "reference": [
+                {
+                  "kind": "output",
+                  "node": "import",
+                  "port": "structures"
+                }
+              ]
+            }
+          },
+          {
+            "id": "filter2",
+            "type": "workbench.filter",
+            "parameters": {
+              "sort": {
+                "evaluation": {
+                  "metric": "tm_reference",
+                  "method": {
+                    "name": "TM-align",
+                    "tmtools": "0.3.0",
+                    "algorithm": "20210224",
+                    "scope": "selected single protein chain C-alpha alignment; complete original structures retained, other components excluded from metrics",
+                    "parameters": {}
+                  },
+                  "region": {
+                    "subject": {
+                      "chains": [
+                        "A"
+                      ]
+                    },
+                    "reference": {
+                      "chains": [
+                        "A"
+                      ]
+                    }
+                  },
+                  "reference_mode": "provided_evaluations"
+                },
+                "direction": "descending"
+              },
+              "limit": 2
+            },
+            "sources": {
+              "candidates": [
+                {
+                  "kind": "output",
+                  "node": "fold2",
+                  "port": "structure"
+                }
+              ],
+              "evaluations": [
+                {
+                  "kind": "output",
+                  "node": "compare2",
+                  "port": "comparison"
+                }
+              ]
+            }
+          },
+          {
+            "id": "final_structures",
+            "type": "workbench.collection.extract_structures",
+            "sources": {
+              "collection": [
+                {
+                  "kind": "output",
+                  "node": "filter2",
+                  "port": "collection"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "calls": {
+        "import": {
+          "inputs": {
+            "file": [
+              "1pga-22a37ad7179b402b9dc4326f858b05a4"
+            ]
+          },
+          "parameters": {
+            "models": 1
+          },
+          "tool_parameters": {},
+          "tools": {}
+        },
+        "studio": {
+          "inputs": {
+            "structures": [],
+            "source": [
+              "1pga-dfdc3d08e44647f5b861d67bb9b3862e"
+            ]
+          },
+          "parameters": {},
+          "tool_parameters": {},
+          "tools": {},
+          "document": "1pga-3a64ed4f99014c239d3a0ef61ef0111f"
+        },
+        "esm3": {
+          "inputs": {
+            "source": [],
+            "sequence": [
+              "1pga-2410f04efbb84a4289f92a881997dbcd"
+            ],
+            "coordinates": [
+              "1pga-261a52b753cd457da53af60bdc1d3372"
+            ],
+            "sasa": [],
+            "function_annotations": [],
+            "secondary_structure": []
+          },
+          "parameters": {
+            "samples": 4
+          },
+          "tool_parameters": {
+            "esm3": {
+              "num_steps": 20,
+              "temperature": 1.0,
+              "temperature_annealing": true,
+              "condition_on_coordinates_only": true
+            }
+          },
+          "tools": {
+            "esm3": "workbench.esm3.biohub"
+          }
+        },
+        "sequence1": {
+          "inputs": {
+            "generated": [
+              "1pga-14e54c25a99e4477bde4b140840008d2"
+            ]
+          },
+          "parameters": {
+            "chain_index": 0
+          },
+          "tool_parameters": {},
+          "tools": {}
+        },
+        "fold1": {
+          "inputs": {
+            "sequence": [
+              "1pga-c71ea405244c4a91b02894b5b8c279bf"
+            ]
+          },
+          "parameters": {},
+          "tool_parameters": {
+            "predictor": {
+              "model": "esmfold2-fast-2026-05",
+              "num_loops": 20,
+              "num_sampling_steps": 100
+            }
+          },
+          "tools": {
+            "predictor": "workbench.esmfold2.remote"
+          }
+        },
+        "compare1": {
+          "inputs": {
+            "reference": [
+              "1pga-dfdc3d08e44647f5b861d67bb9b3862e"
+            ],
+            "subject": [
+              "1pga-272be497546e4b0fb3dbefb934529b84"
+            ]
+          },
+          "parameters": {
+            "subject_selection": {
+              "chains": [
+                "A"
+              ]
+            },
+            "reference_selection": {
+              "chains": [
+                "A"
+              ]
+            }
+          },
+          "tool_parameters": {},
+          "tools": {}
+        },
+        "filter1": {
+          "inputs": {
+            "candidates": [
+              "1pga-272be497546e4b0fb3dbefb934529b84"
+            ],
+            "evaluations": [
+              "1pga-110b3465cd84410bb822012efe442311",
+              "1pga-76c6a10893fb490388f08aad758371a4",
+              "1pga-7a507f83ea8c4efb89ae29f20a73d9fb",
+              "1pga-f1a675c1a71b4b059f26cefe47410efe"
+            ]
+          },
+          "parameters": {
+            "sort": {
+              "evaluation": {
+                "metric": "tm_reference",
+                "method": {
+                  "name": "TM-align",
+                  "tmtools": "0.3.0",
+                  "algorithm": "20210224",
+                  "scope": "selected single protein chain C-alpha alignment; complete original structures retained, other components excluded from metrics",
+                  "parameters": {}
+                },
+                "region": {
+                  "subject": {
+                    "chains": [
+                      "A"
+                    ]
+                  },
+                  "reference": {
+                    "chains": [
+                      "A"
+                    ]
+                  }
+                },
+                "reference_mode": "provided_evaluations"
+              },
+              "direction": "descending"
+            },
+            "limit": 2
+          },
+          "tool_parameters": {},
+          "tools": {}
+        },
+        "backbones": {
+          "inputs": {
+            "collection": [
+              "1pga-9d09139071ca4e35a7de16762e3fb2ad"
+            ]
+          },
+          "parameters": {},
+          "tool_parameters": {},
+          "tools": {}
+        },
+        "mpnn": {
+          "inputs": {
+            "structure": [
+              "1pga-9c90ca11ae554214974f6f6e7a2bb2ab"
+            ]
+          },
+          "parameters": {},
+          "tool_parameters": {
+            "mpnn": {
+              "num_seq_per_target": 3,
+              "batch_size": 1,
+              "sampling_temp": [
+                0.1
+              ],
+              "seed": 42
+            }
+          },
+          "tools": {
+            "mpnn": "workbench.proteinmpnn.local"
+          }
+        },
+        "sequence2": {
+          "inputs": {
+            "design": [
+              "1pga-70c7b95d0ad541dbae64dda929b75efe"
+            ]
+          },
+          "parameters": {
+            "chain": "A"
+          },
+          "tool_parameters": {},
+          "tools": {}
+        },
+        "fold2": {
+          "inputs": {
+            "sequence": [
+              "1pga-1935b63f4362433daaf8e58fd0c672d8"
+            ]
+          },
+          "parameters": {},
+          "tool_parameters": {
+            "predictor": {
+              "model": "esmfold2-fast-2026-05",
+              "num_loops": 20,
+              "num_sampling_steps": 100
+            }
+          },
+          "tools": {
+            "predictor": "workbench.esmfold2.remote"
+          }
+        },
+        "compare2": {
+          "inputs": {
+            "reference": [
+              "1pga-dfdc3d08e44647f5b861d67bb9b3862e"
+            ],
+            "subject": [
+              "1pga-c69c1aae73d146ccb1c700f14b8de50b"
+            ]
+          },
+          "parameters": {
+            "subject_selection": {
+              "chains": [
+                "A"
+              ]
+            },
+            "reference_selection": {
+              "chains": [
+                "A"
+              ]
+            }
+          },
+          "tool_parameters": {},
+          "tools": {}
+        },
+        "filter2": {
+          "inputs": {
+            "candidates": [
+              "1pga-c69c1aae73d146ccb1c700f14b8de50b"
+            ],
+            "evaluations": [
+              "1pga-229c781778284668b7d9848d01ef2107",
+              "1pga-4ea29de4900948f79f3ad200be9e484e",
+              "1pga-8b76093a47d94b8f96330eee9d897ab0",
+              "1pga-a2243101ad484ee18a2d60c574a9b1de",
+              "1pga-c88fddbee337474bb7bbc5585094aca3",
+              "1pga-ab8ac14081df4f03ab2a1b46420e1494"
+            ]
+          },
+          "parameters": {
+            "sort": {
+              "evaluation": {
+                "metric": "tm_reference",
+                "method": {
+                  "name": "TM-align",
+                  "tmtools": "0.3.0",
+                  "algorithm": "20210224",
+                  "scope": "selected single protein chain C-alpha alignment; complete original structures retained, other components excluded from metrics",
+                  "parameters": {}
+                },
+                "region": {
+                  "subject": {
+                    "chains": [
+                      "A"
+                    ]
+                  },
+                  "reference": {
+                    "chains": [
+                      "A"
+                    ]
+                  }
+                },
+                "reference_mode": "provided_evaluations"
+              },
+              "direction": "descending"
+            },
+            "limit": 2
+          },
+          "tool_parameters": {},
+          "tools": {}
+        },
+        "final_structures": {
+          "inputs": {
+            "collection": [
+              "1pga-bca0330547ad4404b322c4d843dcf50f"
+            ]
+          },
+          "parameters": {},
+          "tool_parameters": {},
+          "tools": {}
+        }
+      },
+      "scopes": {}
+    }
+  ]
 }
