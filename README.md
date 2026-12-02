@@ -45,8 +45,8 @@ flowchart LR
 需要 **Python 3.12、uv、Node.js 22.15+ 和 npm**。以下命令适用于 macOS / Linux，在仓库根目录执行。
 
 ```bash
-git clone https://github.com/natsusorahoshinochan-max/modules-ESM.git
-cd modules-ESM
+git clone https://github.com/YanzhangHuang/ProFORGE.git
+cd ProFORGE
 uv sync --locked
 npm ci --prefix webui
 ```

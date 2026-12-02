@@ -27,6 +27,6 @@
 
 ## GitHub 任务
 
-使用 `natsusorahoshinochan-max/modules-ESM` 的 GitHub Issues 跟踪任务。读 ticket 时读正文、标签和评论；多行正文先写临时文件，再用 `gh --body-file`。父子任务使用原生 sub-issues，阻塞关系使用 issue dependencies。创建 issue 不表示提议已确认；PR 不作为任务受理入口。
+使用 `YanzhangHuang/ProFORGE` 的 GitHub Issues 跟踪任务。读 ticket 时读正文、标签和评论；多行正文先写临时文件，再用 `gh --body-file`。父子任务使用原生 sub-issues，阻塞关系使用 issue dependencies。创建 issue 不表示提议已确认；PR 不作为任务受理入口。
 
 分类时使用五个标签：`needs-triage` 待评估、`needs-info` 待补充、`ready-for-agent` 可由 agent 执行、`ready-for-human` 需人工实施、`wontfix` 不处理。

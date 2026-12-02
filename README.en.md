@@ -45,8 +45,8 @@ For example, import a PDB or mmCIF file, change sequence length and conditions i
 You need **Python 3.12, uv, Node.js 22.15+ and npm**. Run these macOS / Linux commands from the repository root.
 
 ```bash
-git clone https://github.com/natsusorahoshinochan-max/modules-ESM.git
-cd modules-ESM
+git clone https://github.com/YanzhangHuang/ProFORGE.git
+cd ProFORGE
 uv sync --locked
 npm ci --prefix webui
 ```
