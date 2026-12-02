@@ -36,3 +36,7 @@
 - MSA、循环次数、扩散采样步数、LM dropout/masking 与额外输出开关均标为 ESMFold2 相关。
 - `lm_mask_pct` 的表格默认值为 `0`，说明文字与固定 SDK（`_resolve_lm_mask_pct`）则写明 FAST 模型缺省为 `0.1`、非 FAST ESMFold2 为 `0.0`。来源页两处说明不一致。
 - `include_distogram`、`include_pae`、`include_pair_chains_iptm` 与 `include_embeddings` 控制相应内容是否返回；其中固定 SDK 拒绝 `include_distogram=true`。
+
+## 后续型号更新
+
+[现行官方接口](https://docs.biohub.ai/api/protein/models/fold)另列出 `esmfold2-2026-05-cutoff-2025`。上表记录的是 2026 年 7 月快照。

@@ -9,6 +9,7 @@ from protein_workbench_public.module_api import Tool
 from .contract import PredictionResult
 
 LOCAL_DEFAULTS = {'num_loops': 20, 'num_sampling_steps': 200, 'seed': None, 'noise_scale': None, 'step_scale': None, 'max_inference_sigma': None, 'lm_mask_pct': None, 'lm_dropout': 0.3, 'msa_max_depth': 1024, 'msa_column_mask_rate': 0.1, 'include_embeddings': False}
+REMOTE_MODELS = ('esmfold2-fast-2026-05', 'esmfold2-2026-05', 'esmfold2-2026-05-cutoff-2025')
 REMOTE_DEFAULTS = {'model': 'esmfold2-fast-2026-05', 'num_loops': 20, 'num_sampling_steps': 100, 'lm_mask_pct': None, 'lm_dropout': 0.3, 'msa_max_depth': 1024, 'msa_column_mask_rate': 0.1, 'include_pae': False, 'include_pair_chains_iptm': False, 'include_embeddings': False}
 
 
@@ -39,7 +40,7 @@ def parameters_for(values, *, local):
     for name in ('include_embeddings', 'include_pae', 'include_distogram', 'include_pair_chains_iptm'):
         if name in result and not isinstance(result[name], bool):
             raise ValueError(f'{name} must be boolean')
-    if not local and result['model'] not in ('esmfold2-fast-2026-05', 'esmfold2-2026-05'):
+    if not local and result['model'] not in REMOTE_MODELS:
         raise ValueError('Select a supported ESMFold2 remote model')
     if 'msa' in result:
         msa = result['msa']
@@ -159,8 +160,8 @@ def _parameter_schema(defaults):
         if key in fields:
             fields[key]['type'] = 'number'
     if 'model' in fields:
-        fields['model']['enum'] = ['esmfold2-fast-2026-05', 'esmfold2-2026-05']
-        fields['model']['enumLabels'] = {'esmfold2-fast-2026-05': 'Fast · 2026-05', 'esmfold2-2026-05': {'zh-CN': '完整 · 2026-05', 'en': 'Full · 2026-05'}}
+        fields['model']['enum'] = list(REMOTE_MODELS)
+        fields['model']['enumLabels'] = {'esmfold2-fast-2026-05': 'Fast · 2026-05', 'esmfold2-2026-05': {'zh-CN': '完整 · 2026-05', 'en': 'Full · 2026-05'}, 'esmfold2-2026-05-cutoff-2025': 'Cutoff 2025 · 2026-05'}
     for key in ('seed', 'noise_scale', 'step_scale', 'max_inference_sigma', 'lm_mask_pct', 'msa_max_depth'):
         if key in fields:
             fields[key]['nullable'] = True

@@ -62,7 +62,7 @@ const messages = {
   }
 };
 const t = i18n.translator(messages)
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 type RecordValue = Record<string, unknown>
 const record = (value: unknown): RecordValue => value && typeof value === 'object' && !Array.isArray(value) ? value as RecordValue : {}
@@ -81,6 +81,7 @@ export function parameterFields(schema: RecordValue): RecordValue {
   }]))
 }
 function ValueField({ label, value, schema, disabled, onChange }: {label: string; value: unknown; schema: RecordValue; disabled: boolean; onChange(value: unknown): void}) {
+  const suggestionsId = useId()
   const [newKey, setNewKey] = useState('')
   const [newType, setNewType] = useState('number')
   const current = value === undefined ? schema.default : value
@@ -109,6 +110,10 @@ function ValueField({ label, value, schema, disabled, onChange }: {label: string
       <button disabled={disabled || (Array.isArray(schema.prefixItems) && values.length >= schema.prefixItems.length)} onClick={() => onChange([...values, initialValue(Array.isArray(schema.prefixItems) ? record(schema.prefixItems[values.length]) : itemSchema)])}>{t("add")}</button>{value !== undefined && <button disabled={disabled} onClick={reset}>{t("reset")}</button>}
     </details>
   }
+  if (type === 'string' && Array.isArray(schema.examples)) return <label>{label}
+    <input list={suggestionsId} disabled={disabled} value={String(value ?? '')} placeholder={String(schema.default ?? '')} onChange={event => onChange(event.target.value || undefined)}/>
+    <datalist id={suggestionsId}>{schema.examples.map(item => <option key={item} value={item}/>)}</datalist>
+  </label>
   const numeric = type === 'number' || type === 'integer'
   return <label>{label}<input disabled={disabled} type={numeric ? 'number' : 'text'} step={type === 'integer' ? 1 : 'any'} min={typeof schema.minimum === 'number' ? schema.minimum : undefined} max={typeof schema.maximum === 'number' ? schema.maximum : undefined} value={current == null ? '' : String(current)} placeholder={current === null ? t("automatic") : undefined} onChange={event => {
     if (event.target.value === '') {onChange(schema.nullable ? null : undefined); return}

@@ -11,6 +11,8 @@ from protein_workbench_public.worker_process import run_worker
 from modules.generation.contract import GenerateRequest, GenerateResult
 
 SLOT = 'workbench.esm3.generate'
+REMOTE_MODEL = 'esm3-open-2024-03'
+LOCAL_MODEL = 'esm3-sm-open-v1'
 DEFAULTS = {'invalid_ids': [], 'schedule': 'cosine', 'strategy': 'random', 'num_steps': 20,
             'temperature': 1., 'temperature_annealing': True, 'top_p': 1.,
             'condition_on_coordinates_only': True, 'only_compute_backbone_rmsd': False, 'potential_sequence_of_concern': False}
@@ -20,10 +22,10 @@ METRICS = ('plddt', 'ptm', 'pae', 'crmsd', 'globularity', 'interface_ptm', 'pair
 
 
 def parameters_for(parameters, *, local):
-    allowed = set(DEFAULTS) | ({'seed'} if local else set())
+    allowed = set(DEFAULTS) | {'model'} | ({'seed'} if local else set())
     if set(parameters) - allowed:
         raise ValueError('Unsupported ESM3 parameters: ' + ', '.join(sorted(set(parameters) - allowed)))
-    result = {**deepcopy(DEFAULTS), **deepcopy(parameters)}
+    result = {'model': LOCAL_MODEL if local else REMOTE_MODEL, **deepcopy(DEFAULTS), **deepcopy(parameters)}
     if local:
         result.setdefault('seed', 0)
         if type(result['seed']) is not int or not 0 <= result['seed'] <= 2**63 - 1:
@@ -193,11 +195,11 @@ def write_structure(tracks, runtime):
     return path
 
 
-def remote_client(settings):
+def remote_client(settings, model):
     from esm.sdk import client
     if not settings.get('token'):
         raise ValueError('Configure the Biohub credential in shared Biohub settings or ESM_API_KEY')
-    return client(model='esm3-open-2024-03', token=settings['token'], url=settings.get('service_url') or 'https://biohub.ai', request_timeout=150)
+    return client(model=model, token=settings['token'], url=settings.get('service_url') or 'https://biohub.ai', request_timeout=150)
 
 
 def create_remote(settings, *, client_factory=remote_client):
@@ -206,10 +208,10 @@ def create_remote(settings, *, client_factory=remote_client):
         values = parameters_for(parameters, local=False)
         protein = protein_for(request)
         protein.potential_sequence_of_concern = values['potential_sequence_of_concern']
-        config = GenerationConfig(track=request.track, **{name: value for name, value in values.items() if name != 'potential_sequence_of_concern'})
+        config = GenerationConfig(track=request.track, **{name: value for name, value in values.items() if name not in ('model', 'potential_sequence_of_concern')})
         if runtime.cancelled:
             raise ValueError('ESM3 generation cancelled')
-        client = client_factory(settings)
+        client = client_factory(settings, values['model'])
         try:
             return save_result(client.generate(protein, config), config, values, runtime)
         finally:
@@ -240,5 +242,11 @@ def tools():
     common = {name: {'default': value, 'title': labels[name], 'advanced': name not in ('num_steps', 'temperature')} for name, value in DEFAULTS.items()}
     common['num_steps']['type'] = 'integer'
     common['invalid_ids'].update(type='array', items={'type': 'integer'})
-    return (Tool('workbench.esm3.biohub', 'ESM3 · Biohub', SLOT, create_remote, parameters=deepcopy(common), capabilities={'tracks': ['sequence', 'structure', 'secondary_structure', 'sasa', 'function'], 'seed': False}),
-            Tool('workbench.esm3.local', {'zh-CN': 'ESM3 · 本地', 'en': 'ESM3 · Local'}, SLOT, create_local, parameters={**deepcopy(common), 'seed': {'type': 'integer', 'title': {'zh-CN': '随机种子', 'en': 'Seed'}, 'default': 0}}, capabilities={'tracks': ['sequence', 'structure', 'secondary_structure', 'sasa', 'function'], 'seed': 'torch.manual_seed; literal 0'}))
+    model_field = {'title': {'zh-CN': '模型', 'en': 'Model'}, 'type': 'string'}
+    remote_model = {**model_field, 'default': REMOTE_MODEL, 'examples': [
+        REMOTE_MODEL, 'esm3-small-2024-08', 'esm3-medium-2024-08', 'esm3-large-2024-03',
+        'esm3-small-2024-03', 'esm3-medium-2024-03',
+    ]}
+    local_model = {**model_field, 'default': LOCAL_MODEL, 'enum': [LOCAL_MODEL]}
+    return (Tool('workbench.esm3.biohub', 'ESM3 · Biohub', SLOT, create_remote, parameters={'model': remote_model, **deepcopy(common)}, capabilities={'tracks': ['sequence', 'structure', 'secondary_structure', 'sasa', 'function'], 'seed': False}),
+            Tool('workbench.esm3.local', {'zh-CN': 'ESM3 · 本地', 'en': 'ESM3 · Local'}, SLOT, create_local, parameters={'model': local_model, **deepcopy(common), 'seed': {'type': 'integer', 'title': {'zh-CN': '随机种子', 'en': 'Seed'}, 'default': 0}}, capabilities={'tracks': ['sequence', 'structure', 'secondary_structure', 'sasa', 'function'], 'seed': 'torch.manual_seed; literal 0'}))

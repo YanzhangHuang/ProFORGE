@@ -9,7 +9,8 @@ from .adapters import protein_for, save_result
 from modules.generation.contract import GenerateRequest
 
 
-def load_model(settings):
+def load_model(settings, model_name):
+    from esm.utils.constants.models import normalize_model_name
     from .local_runtime import load_local_esm3_client
     model_path = Path(settings.get('model_path', ''))
     if not settings.get('model_path') or not model_path.is_dir():
@@ -19,7 +20,7 @@ def load_model(settings):
              'data/hyperplanes_8bit_58641.npz', 'data/uniref90_and_mgnify90_residue_annotations_gt_1k_proteins.csv')
     if any(not (model_path / file).is_file() for file in files):
         raise ValueError('Local ESM3 snapshot is missing required assets; no model is downloaded')
-    return load_local_esm3_client(SimpleNamespace(model_path=str(model_path), device=settings.get('device') or 'cpu'), model_name='esm3_sm_open_v1')
+    return load_local_esm3_client(SimpleNamespace(model_path=str(model_path), device=settings.get('device') or 'cpu'), model_name=normalize_model_name(model_name))
 
 
 def run(payload, *, model_loader=load_model):
@@ -33,8 +34,8 @@ def run(payload, *, model_loader=load_model):
     seed = parameters['seed']
     protein = protein_for(GenerateRequest(payload['track'], payload['tracks']), local=True)
     protein.potential_sequence_of_concern = parameters['potential_sequence_of_concern']
-    config = GenerationConfig(track=payload['track'], **{name: value for name, value in parameters.items() if name not in ('seed', 'potential_sequence_of_concern')})
-    model = model_loader(settings)
+    config = GenerationConfig(track=payload['track'], **{name: value for name, value in parameters.items() if name not in ('model', 'seed', 'potential_sequence_of_concern')})
+    model = model_loader(settings, parameters['model'])
     # The worker process owns its RNG; checkpoint construction precedes sampling.
     torch.manual_seed(seed)
     if device == 'mps':
