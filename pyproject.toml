@@ -22,6 +22,7 @@ dependencies = [
 ]
 
 [project.scripts]
+proforge-install-tools = "protein_workbench_public.official_tools:main"
 protein-workbench-server = "protein_workbench_public.cli:main"
 
 [project.optional-dependencies]
@@ -36,10 +37,17 @@ dev = [
 providers = [
     "esm @ git+https://github.com/Biohub/esm.git@43b4548b86762edfa747b07d5f440aad3c33acee",
     "httpx[socks]>=0.27,<1",
-    "simplefold @ git+https://github.com/apple/ml-simplefold.git@c7a5570a6be9f5c695126e27c804e77567209934",
     "torch>=2.2,<3",
     "transformers @ git+https://github.com/Biohub/transformers.git@ef32577f55da19a4989cd7b22e004dc43a4998cb",
 ]
+
+[dependency-groups]
+simplefold = [
+    "simplefold @ git+https://github.com/apple/ml-simplefold.git@c7a5570a6be9f5c695126e27c804e77567209934",
+    "fair-esm==2.0.0",
+    "torch>=2.2,<3",
+]
+proteinmpnn = ["torch>=2.2,<3"]
 
 [tool.setuptools]
 include-package-data = false

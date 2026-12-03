@@ -1,13 +1,13 @@
 """Native full-backbone ProteinMPNN adapter; no carrier scientific dependencies."""
 import json
 import math
-import sys
 from pathlib import Path
 from uuid import uuid4
 
 import gemmi
 
 from protein_workbench_public.module_api import Tool
+from protein_workbench_public.official_tools import worker_python
 from protein_workbench_public.worker_process import run_worker
 from .contract import MPNNResult
 
@@ -150,10 +150,11 @@ def create_local(settings):
         folder.mkdir()
         output = folder / 'result.json'
         payload = {'entry': entry, 'positions': positions, 'sequences': request.sequences, 'parameters': values,
-                   'settings': settings, 'actual_seed': values['seed'] or request.random_seed, 'output': str(output)}
+                   'settings': {key: settings[key] for key in ('weights', 'device') if key in settings},
+                   'actual_seed': values['seed'] or request.random_seed, 'output': str(output)}
         config = folder / 'request.json'
         config.write_text(json.dumps(payload, allow_nan=False))
-        run_worker([str(settings.get('python', sys.executable)), '-m', 'modules.proteinmpnn.worker', str(config)],
+        run_worker([worker_python('proteinmpnn'), '-I', '-m', 'modules.proteinmpnn.worker', str(config)],
                    cwd=Path(__file__).resolve().parents[2], log_path=folder / 'worker.log',
                    cancelled=lambda: runtime.cancelled, label='ProteinMPNN')
         result = json.loads(output.read_text())

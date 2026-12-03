@@ -1,14 +1,14 @@
 # SimpleFold prediction tool
 
-`modules.simplefold:module` independently implements the [public prediction slot](../folding/TOOL.md) as `workbench.simplefold.local`. Install the module and select its tool on the prediction node. Model resources and the existing Python interpreter are configured in module deployment settings; no resources are downloaded.
+`modules.simplefold:module` independently implements the [public prediction slot](../folding/TOOL.md) as `workbench.simplefold.local`. Install the module and select its tool on the prediction node. Set model resource paths in the module settings.
 
-The Adapter invokes pinned Apple SimpleFold (`c7a5570`) in an isolated process, with the existing Facebook ESM source and ESM2 checkpoint. It supports a single canonical protein chain and returns one structure. Torch uses CUDA when available, otherwise CPU. Structure or ligand conditioning and multiple samples are outside this slot's current request/result cardinality.
+The Adapter invokes pinned Apple SimpleFold (`c7a5570`) in its own Python environment with `fair-esm==2.0.0` and the configured ESM2 checkpoint. It supports a single canonical protein chain and returns one structure. Torch uses CUDA when available, otherwise CPU. Structure or ligand conditioning and multiple samples are outside this slot's current request/result cardinality.
 
 Parameters follow the upstream CLI: `simplefold_model` (`simplefold_100M`, `simplefold_360M`, `simplefold_700M`, `simplefold_1.1B`, `simplefold_1.6B`, `simplefold_3B`), `num_steps` (default 500), `tau` (default 0.1), `seed` (default 42), `plddt` (default false), `output_format` (default mmcif; pdb also supported). `log_timesteps` defaults true and controls the upstream sampler directly. The public declaration lists exact model identifiers and accepted values. Seed 0 is passed unchanged. No ESMFold2 parameters are accepted.
 
 Optional pLDDT loads the 1.6B latent model and confidence head and exports their actual residue values on the prediction format's 0–1 scale. Without pLDDT, confidence is omitted; the upstream structure writer's default B-factor is never interpreted as confidence. SimpleFold supplies no pTM. Both prediction and confidence Adapters acquire the [shared model resource lock](../../docs/local-models.md); do not wrap calls in another runner.
 
-Required deployment paths are `model_path` (`SIMPLEFOLD_MODEL_PATH`), `esm2_source` (`SIMPLEFOLD_ESM2_SOURCE`), `esm2_checkpoint` (`SIMPLEFOLD_ESM2_CHECKPOINT`, with its adjacent contact regression checkpoint), and `ccd_path` (`SIMPLEFOLD_CCD_PATH`). `python` selects an existing interpreter with pinned dependencies (inherits shared `local_runtime` / `PROFORGE_PYTHON`). Missing files, unsupported parameters and upstream failures stop the prediction with a diagnostic.
+Required deployment paths are `model_path` (`SIMPLEFOLD_MODEL_PATH`), `esm2_checkpoint` (`SIMPLEFOLD_ESM2_CHECKPOINT`, with its adjacent contact regression checkpoint), and `ccd_path` (`SIMPLEFOLD_CCD_PATH`). The [official tool installation](../../docs/getting-started.en.md) prepares the interpreter and both SDKs. Missing files, unsupported parameters and upstream failures stop the prediction with a diagnostic.
 
 ## Existing-geometry confidence
 
@@ -17,9 +17,7 @@ Required deployment paths are `model_path` (`SIMPLEFOLD_MODEL_PATH`), `esm2_sour
 [`modules.structure_confidence.contract`](../structure_confidence/FORMAT.md).
 `modules.simplefold.confidence.create(settings)` is the reusable public caller;
 the bundled `protein-workbench` distribution supplies its contract and structure
-reader code. Deployment settings are the same existing Python, model directory,
-Facebook ESM source root, ESM2 checkpoint/contact-regression and CCD pickle paths
-as prediction. Required checkpoints are `simplefold_1.6B.ckpt` and `plddt.ckpt`.
+reader code. Both tools use the same environment and model resource settings. Required checkpoints are `simplefold_1.6B.ckpt` and `plddt.ckpt`.
 It never downloads resources. There are no node sampling parameters for this
 method: latent model, time 1, processor coordinate scale 16, reference scale 5,
 ESM2-3B features and the pLDDT head define the calculation.

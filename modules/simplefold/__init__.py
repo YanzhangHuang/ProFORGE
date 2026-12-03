@@ -2,8 +2,8 @@
 import json
 import math
 from pathlib import Path
-import sys
 
+from protein_workbench_public.official_tools import worker_python
 from protein_workbench_public.worker_process import run_worker
 from protein_workbench_public.module_api import Module, Tool
 from modules.folding.contract import PredictionResult
@@ -35,11 +35,9 @@ def create(settings):
         values = parameters_for(parameters)
         if runtime.cancelled:
             raise ValueError('Prediction cancelled')
-        python = Path(settings.get('python', sys.executable)).absolute()
-        if not python.is_file():
-            raise ValueError('Configure an existing SimpleFold Python executable')
+        python = worker_python('simplefold')
         paths = {}
-        for key in ('model_path', 'esm2_source', 'esm2_checkpoint', 'ccd_path'):
+        for key in ('model_path', 'esm2_checkpoint', 'ccd_path'):
             if not settings.get(key) or not Path(settings[key]).exists():
                 raise ValueError(f'Configure existing SimpleFold {key}')
             paths[key] = str(Path(settings[key]).resolve())
@@ -53,7 +51,7 @@ def create(settings):
         config = runtime.workdir / 'simplefold-request.json'
         config.write_text(json.dumps({'sequence': request.sequence, 'parameters': values, 'settings': paths, 'workdir': str(runtime.workdir)}))
         run_worker(
-            [str(python), '-m', 'modules.simplefold.worker', str(config)],
+            [python, '-I', '-m', 'modules.simplefold.worker', str(config)],
             cwd=Path(__file__).resolve().parents[2],
             log_path=runtime.workdir / 'simplefold-worker.log',
             cancelled=lambda: runtime.cancelled, label='SimpleFold',
@@ -66,9 +64,7 @@ def module():
     from .confidence import create as create_confidence
     from modules.structure_confidence.contract import SLOT
     return Module(id='workbench.simplefold', name='SimpleFold', tools=(Tool('workbench.simplefold.local', {'zh-CN': 'SimpleFold · 本地', 'en': 'SimpleFold · local torch'}, 'workbench.predict.structure', create, parameters={'defaults': DEFAULTS, 'simplefold_model': {'enum': MODELS, 'title': {'zh-CN': '模型', 'en': 'Model'}}, 'num_steps': {'title': {'zh-CN': '采样步数', 'en': 'Sampling steps'}, 'description': 'positive integer'}, 'tau': {'title': {'zh-CN': '噪声尺度', 'en': 'Noise scale'}, 'description': 'nonnegative noise scale'}, 'seed': {'title': {'zh-CN': '随机种子', 'en': 'Seed'}, 'description': '0–4294967295'}, 'output_format': {'enum': ['pdb', 'mmcif'], 'title': {'zh-CN': '文件格式', 'en': 'File format'}}, 'plddt': {'title': {'zh-CN': '输出 pLDDT', 'en': 'Include pLDDT'}}, 'log_timesteps': {'title': {'zh-CN': '记录采样步骤', 'en': 'Log sampling steps'}}}, capabilities={'input': 'one canonical protein chain; one structure per request', 'backend': 'torch CPU or CUDA selected by upstream availability', 'confidence': 'optional native pLDDT (requires 1.6B latent model and confidence head); no pTM', 'conditioning': False}), Tool('workbench.simplefold.confidence', {'zh-CN': 'SimpleFold · 已有结构 pLDDT', 'en': 'SimpleFold · given geometry pLDDT'}, SLOT, create_confidence, capabilities={'input': 'Canonical protein heavy atoms with complete exact correspondence; no alternate conformations or other components', 'method': 'Original coordinates / 16, t=1, 1.6B latent, pLDDT head; no sampling', 'scale': 'fraction (0–1)'})), settings={
-        'python': {'type': 'string', 'title': {'zh-CN': 'Python 路径', 'en': 'Python path'}, 'description': 'Existing Python with pinned SimpleFold dependencies', 'env': 'PROFORGE_PYTHON', 'shared': {'group': 'local_runtime', 'title': {'zh-CN': '本地运行环境（默认）', 'en': 'Local runtime defaults'}, 'override': True}},
         'model_path': {'type': 'string', 'title': {'zh-CN': '模型目录', 'en': 'Model directory'}, 'description': 'Existing SimpleFold checkpoint directory', 'env': 'SIMPLEFOLD_MODEL_PATH'},
-        'esm2_source': {'type': 'string', 'title': {'zh-CN': 'ESM2 源码目录', 'en': 'ESM2 source directory'}, 'description': 'Existing Facebook ESM source root', 'env': 'SIMPLEFOLD_ESM2_SOURCE'},
         'esm2_checkpoint': {'type': 'string', 'title': {'zh-CN': 'ESM2 权重文件', 'en': 'ESM2 checkpoint'}, 'description': 'Existing ESM2-3B checkpoint (adjacent contact-regression file required)', 'env': 'SIMPLEFOLD_ESM2_CHECKPOINT'},
         'ccd_path': {'type': 'string', 'title': {'zh-CN': 'CCD 文件', 'en': 'CCD file'}, 'description': 'Existing CCD pickle file', 'env': 'SIMPLEFOLD_CCD_PATH'},
     })

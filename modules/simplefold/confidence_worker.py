@@ -94,7 +94,6 @@ def run(payload):
     import simplefold
     provider = Path(simplefold.__file__).resolve().parent
     sys.path.insert(0, str(provider))
-    sys.path.insert(0, payload['settings']['esm2_source'])
     from esm.pretrained import load_model_and_alphabet_core
     from utils.esm_utils import _af2_to_esm
     from processor.protein_processor import ProteinDataProcessor

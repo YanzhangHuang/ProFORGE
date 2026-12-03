@@ -47,7 +47,7 @@ You need **Python 3.12, uv, Node.js 22.15+ and npm**. Run these macOS / Linux co
 ```bash
 git clone https://github.com/YanzhangHuang/ProFORGE.git
 cd ProFORGE
-uv sync --locked --extra providers   # or `uv sync --locked` for canvas/editing/comparison without model SDKs
+uv run --locked --extra providers proforge-install-tools   # or `uv sync --locked` for canvas/editing/comparison without model SDKs
 npm ci --prefix webui
 ```
 
@@ -70,7 +70,7 @@ Open **[http://127.0.0.1:5173](http://127.0.0.1:5173)**.
 ProFORGE never downloads model weights automatically. Configure credentials and local paths either **in the app** (top-left project menu → **Modules** → **Shared settings** / per-module settings) or via **environment variables / `.env`** (copy [`.env.example`](.env.example) to `.env` before starting the backend). Resolution priority is **In-app saved settings > Environment variables (shell > `.env`) > Defaults**.
 
 - **Fastest start (Biohub API — ESMFold2, ESM3, ESMC)**: set `ESM_API_KEY` in `.env` (or enter it once under **Shared settings → Biohub** in the UI). All three modules share the same credential and service URL.
-- **Local models & tools (ESMFold2, ESM3, ESMC, SimpleFold, ProteinMPNN, SoluProt / Protein-Sol)**: set shared defaults (`PROFORGE_PYTHON`, `PROFORGE_DEVICE`) in **Shared settings → Local runtime defaults** (or `.env`), then configure each model's local paths. See [Getting started and tool configuration](docs/getting-started.en.md) for required files and upstream weight sources.
+- **Local tools**. The installation command prepares separate environments for SimpleFold and ProteinMPNN. Configure their weights and other model data in the module settings or `.env`. SoluProt and Protein-Sol require manual setup. See [Getting started and tool configuration](docs/getting-started.en.md).
 - **Zero-model features**: importing sequences/structures, editing in Protein Studio, TM-align comparison, metric analysis, filtering and collections work immediately without any API key or local weights.
 
 1. The app opens the **1PGA example project** shown in the README. Open **Results** to inspect the recorded runs or **Protein Studio** to explore the saved edit.

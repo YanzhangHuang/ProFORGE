@@ -737,6 +737,15 @@ wheels = [
 ]
 
 [[package]]
+name = "fair-esm"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/fb/61ddfd2f058c298491d500b606808aab6729944da844fbe63cb7be405a9a/fair-esm-2.0.0.tar.gz", hash = "sha256:4ed34d4598ec75ed6550a4e581d023bf8d4a8375317ecba6269bb68135f80c85", size = 84217, upload-time = "2022-11-01T03:06:29.285Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/79/26/1cc82571f507b9dae3b36d4242764edc6e4ae9f3f81f44a6382c15fad565/fair_esm-2.0.0-py3-none-any.whl", hash = "sha256:7dcb58828a401155d1457d071a03800bd1a50331ddf24ac79ad1dd0f2ea682a2", size = 93125, upload-time = "2022-11-01T03:06:26.845Z" },
+]
+
+[[package]]
 name = "fastapi"
 version = "0.140.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2168,9 +2177,18 @@ dev = [
 providers = [
     { name = "esm" },
     { name = "httpx", extra = ["socks"] },
-    { name = "simplefold" },
     { name = "torch" },
     { name = "transformers" },
+]
+
+[package.dev-dependencies]
+proteinmpnn = [
+    { name = "torch" },
+]
+simplefold = [
+    { name = "fair-esm" },
+    { name = "simplefold" },
+    { name = "torch" },
 ]
 
 [package.metadata]
@@ -2188,7 +2206,6 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6,<7" },
     { name = "scipy", specifier = "==1.18.0" },
     { name = "setuptools", marker = "extra == 'dev'", specifier = ">=80,<82" },
-    { name = "simplefold", marker = "extra == 'providers'", git = "https://github.com/apple/ml-simplefold.git?rev=c7a5570a6be9f5c695126e27c804e77567209934" },
     { name = "tmtools", specifier = "==0.3.0" },
     { name = "torch", marker = "extra == 'dev'", specifier = ">=2.2,<3" },
     { name = "torch", marker = "extra == 'providers'", specifier = ">=2.2,<3" },
@@ -2197,6 +2214,14 @@ requires-dist = [
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30,<1" },
 ]
 provides-extras = ["dev", "providers"]
+
+[package.metadata.requires-dev]
+proteinmpnn = [{ name = "torch", specifier = ">=2.2,<3" }]
+simplefold = [
+    { name = "fair-esm", specifier = "==2.0.0" },
+    { name = "simplefold", git = "https://github.com/apple/ml-simplefold.git?rev=c7a5570a6be9f5c695126e27c804e77567209934" },
+    { name = "torch", specifier = ">=2.2,<3" },
+]
 
 [[package]]
 name = "psutil"

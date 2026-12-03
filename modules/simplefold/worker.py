@@ -13,8 +13,6 @@ def run(payload):
     # Upstream imports its own model/utils packages by these top-level names.
     provider = Path(simplefold.__file__).resolve().parent
     sys.path.insert(0, str(provider))
-    # Keep Facebook ESM separate from the Biohub esm namespace in the host.
-    sys.path.insert(0, payload['settings']['esm2_source'])
     from esm.pretrained import load_model_and_alphabet_core
     from simplefold import inference as sdk
     from utils.esm_utils import _af2_to_esm

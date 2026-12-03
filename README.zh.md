@@ -47,7 +47,7 @@ flowchart LR
 ```bash
 git clone https://github.com/YanzhangHuang/ProFORGE.git
 cd ProFORGE
-uv sync --locked --extra providers   # 仅需画布/编辑/比较而暂不装模型 SDK 时可用 `uv sync --locked`
+uv run --locked --extra providers proforge-install-tools   # 仅需画布/编辑/比较而暂不装模型 SDK 时可用 `uv sync --locked`
 npm ci --prefix webui
 ```
 
@@ -70,7 +70,7 @@ npm --prefix webui run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ProFORGE 不会自动下载模型权重。你可以在**应用内**（左上角项目菜单 → **模块管理** → **共享服务与环境设置** / 各模块设置）填写，也可以通过**环境变量或 `.env`**（复制 [`.env.example`](.env.example) 为 `.env` 后启动后端）配置。生效优先级统一为：**应用内保存值 > 环境变量（Shell > `.env`） > 默认值**。
 
 - **最快跑通（Biohub API — ESMFold2、ESM3、ESMC）**：在 `.env` 中设置 `ESM_API_KEY`，或在界面**共享服务与环境设置 → Biohub 服务**中填写一次，三个模块自动共用同一凭据与服务地址。
-- **本地模型与工具（ESMFold2、ESM3、ESMC、SimpleFold、ProteinMPNN、SoluProt / Protein-Sol）**：在**共享服务与环境设置 → 本地运行环境（默认）**（或 `.env` 中的 `PROFORGE_PYTHON`、`PROFORGE_DEVICE`）配置默认环境，再填写各模型路径；详细字段与权重来源见[首次使用与工具配置](docs/getting-started.md)。
+- **本地工具**的安装命令会分别准备 SimpleFold 和 ProteinMPNN 的运行环境。用户在模块设置或 `.env` 中填写权重等模型资源路径。SoluProt 和 Protein-Sol 由用户手动配置。详见[首次使用与工具配置](docs/getting-started.md)。
 - **零模型配置即可使用**：序列/结构导入、Protein Studio 编辑、TM-align 结构比较、指标分析、筛选与集合操作均无需 API Key 或本地权重。
 
 1. 应用默认打开 README 截图中的 **1PGA 示例工程**。点击**结果**可查看已完成运行，打开 **Protein Studio** 可查看保存的编辑。

@@ -1,7 +1,8 @@
 """Public SimpleFold existing-geometry caller; requires structure_confidence.contract."""
 import json
 from pathlib import Path
-import sys
+
+from protein_workbench_public.official_tools import worker_python
 from protein_workbench_public.worker_process import run_worker
 from modules.structure_confidence.contract import ConfidenceResult
 
@@ -28,11 +29,9 @@ def create(settings):
         if parameters:
             raise ValueError('SimpleFold existing-geometry confidence has no sampling parameters')
         validate_geometry(Path(request.structure_path).read_bytes(), request.structure_format)
-        python = Path(settings.get('python', sys.executable)).absolute()
-        if not python.is_file():
-            raise ValueError('Configure an existing SimpleFold Python executable')
+        python = worker_python('simplefold')
         paths = {}
-        for key in ('model_path', 'esm2_source', 'esm2_checkpoint', 'ccd_path'):
+        for key in ('model_path', 'esm2_checkpoint', 'ccd_path'):
             if not settings.get(key) or not Path(settings[key]).exists():
                 raise ValueError(f'Configure existing SimpleFold {key}')
             paths[key] = str(Path(settings[key]).resolve())
@@ -43,7 +42,7 @@ def create(settings):
             raise ValueError('Confidence evaluation cancelled')
         config = runtime.workdir / 'simplefold-confidence-request.json'
         config.write_text(json.dumps({'settings': paths, 'structure_path': request.structure_path, 'structure_format': request.structure_format, 'positions': request.positions, 'workdir': str(runtime.workdir)}))
-        run_worker([str(python), '-m', 'modules.simplefold.confidence_worker', str(config)], cwd=Path(__file__).resolve().parents[2], log_path=runtime.workdir / 'simplefold-confidence.log', cancelled=lambda: runtime.cancelled, label='SimpleFold confidence')
+        run_worker([python, '-I', '-m', 'modules.simplefold.confidence_worker', str(config)], cwd=Path(__file__).resolve().parents[2], log_path=runtime.workdir / 'simplefold-confidence.log', cancelled=lambda: runtime.cancelled, label='SimpleFold confidence')
         result = json.loads((runtime.workdir / 'simplefold-confidence.json').read_text())
         return ConfidenceResult(tuple(result['positions']), tuple(result['plddt']), context={'coordinate_preprocessing': 'resolved atom centroid translation and tool padding', 'coordinate_scale': 16.0, 'reference_scale': 5.0, 'time': 1.0, 'latent_model': 'simplefold_1.6B', 'head': 'plddt.ckpt', 'sequence_features': 'ESM2-3B', **result.get('context', {})})
     return evaluate

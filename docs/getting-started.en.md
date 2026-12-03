@@ -11,10 +11,10 @@ The app opens the 1PGA project shown in the README. You can reopen the example f
 From the repository root, run:
 
 ```bash
-uv sync --locked --extra providers
+uv run --locked --extra providers proforge-install-tools
 ```
 
-Restart the backend afterward. This dependency group includes model SDKs and computation libraries such as PyTorch. Prepare model weights separately for local inference.
+This command installs the Biohub SDK and prepares separate environments for SimpleFold and ProteinMPNN. Prepare local model data separately, then restart the backend.
 
 ### 2. Configure Biohub
 
@@ -25,7 +25,7 @@ You only need to configure your Biohub API key **once**; it is shared by ESMFold
 
 Resolution priority is **In-app saved settings > Environment variables > Defaults**. Saved credentials are redacted on read and never returned in plaintext to the browser.
 
-The example uses Biohub for ESM3 and ESMFold2. Configure local ProteinMPNN using the paths listed under **Use local tools** below.
+The example uses Biohub for ESM3 and ESMFold2. Configure local ProteinMPNN with the weights directory listed under **Use local tools** below.
 
 | Tool | Module | Purpose |
 |---|---|---|
@@ -41,16 +41,16 @@ Click **Save** to create your own copy with the canvas and editing inputs. Its r
 
 ## Use local tools
 
-Select a local implementation in the node's tool dropdown. Configure shared defaults (**Python path** / `PROFORGE_PYTHON` and **Device** / `PROFORGE_DEVICE`) once under **Shared settings → Local runtime defaults** (or in `.env`); individual modules inherit them when left blank and can override them if needed.
+Select a local implementation in the node’s tool dropdown. Modules that expose a Python or device setting can inherit its value from **Shared settings → Local runtime defaults**.
 
 | Tool | Required paths (and `.env` variables) | Upstream source / weights |
 |---|---|---|
 | ESMFold2 | Model directory (`ESMFOLD2_MODEL_PATH`, includes `ccd.pkl`), Language model directory (`ESMFOLD2_LANGUAGE_MODEL_PATH`) | [EvolutionaryScale / Biohub ESM](https://github.com/evolutionaryscale/esm) |
 | ESM3 | Model directory (`ESM3_MODEL_PATH`) | `esm3-sm-open-v1` on Hugging Face / Biohub |
 | ESMC | Model directory (`ESMC_MODEL_PATH`); uses backend Python | `esmc-300m` / `esmc-600m` on Hugging Face |
-| ProteinMPNN | Source directory (`PROTEINMPNN_SOURCE`), Weights directory (`PROTEINMPNN_WEIGHTS`) | [dauparas/ProteinMPNN](https://github.com/dauparas/ProteinMPNN) |
-| SimpleFold | Model directory (`SIMPLEFOLD_MODEL_PATH`), ESM2 source (`SIMPLEFOLD_ESM2_SOURCE`), ESM2 checkpoint (`SIMPLEFOLD_ESM2_CHECKPOINT`), CCD file (`SIMPLEFOLD_CCD_PATH`) | [apple/ml-simplefold](https://github.com/apple/ml-simplefold) |
-| Solubility (SoluProt / Protein-Sol) | Protein-Sol source (`PROTEIN_SOL_SOURCE`), `bash`/`perl`, or SoluProt source/Python/USEARCH/TMHMM/models/database (`SOLUPROT_*`) | [Protein-Sol](https://protein-sol.manchester.ac.uk/cgi-bin/utilities/download_sequence_code.php) · [SoluProt](https://loschmidt.chemi.muni.cz/soluprot/) |
+| ProteinMPNN | Weights directory (`PROTEINMPNN_WEIGHTS`) | [dauparas/ProteinMPNN](https://github.com/dauparas/ProteinMPNN) |
+| SimpleFold | Model directory (`SIMPLEFOLD_MODEL_PATH`), ESM2 checkpoint (`SIMPLEFOLD_ESM2_CHECKPOINT`) with its adjacent `-contact-regression.pt` file, CCD file (`SIMPLEFOLD_CCD_PATH`) | [apple/ml-simplefold](https://github.com/apple/ml-simplefold) |
+| Solubility (SoluProt / Protein-Sol, manual setup) | Protein-Sol source (`PROTEIN_SOL_SOURCE`), `bash`/`perl`, or SoluProt source/Python/USEARCH/TMHMM/models/database (`SOLUPROT_*`) | [Protein-Sol](https://protein-sol.manchester.ac.uk/cgi-bin/utilities/download_sequence_code.php) · [SoluProt](https://loschmidt.chemi.muni.cz/soluprot/) |
 
 For example, `PROFORGE_PYTHON` can point to this project's `.venv/bin/python` using its absolute path, and `PROFORGE_DEVICE` can be `cpu`, `cuda`, or `mps`. See detailed resource requirements in [ESMFold2](../modules/folding/TOOL.md), [ESM3](../modules/esm3/TOOL.md), [ESMC](../modules/esmc/TOOL.md), [ProteinMPNN](../modules/proteinmpnn/TOOL.md), [SimpleFold](../modules/simplefold/TOOL.md), and [Solubility](../modules/solubility/TOOL.md).
 

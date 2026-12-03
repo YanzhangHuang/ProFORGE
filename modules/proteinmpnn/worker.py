@@ -1,5 +1,4 @@
 """Isolated native ProteinMPNN process. RNG state belongs exclusively to this call."""
-import importlib.util
 import json
 from pathlib import Path
 import random
@@ -10,6 +9,7 @@ import sys
 def run(payload):
     import numpy as np
     import torch
+    from proforge_proteinmpnn import protein_mpnn_utils as native
     from .adapters import ALPHABET
     p, settings, entry = payload['parameters'], payload['settings'], payload['entry']
     actual_seed = payload.get('actual_seed')
@@ -19,12 +19,6 @@ def run(payload):
     np.random.seed(actual_seed)
     torch.manual_seed(actual_seed)
     device = torch.device(settings.get('device', 'cpu'))
-    source = Path(settings.get('source', '')) / 'protein_mpnn_utils.py'
-    if not source.is_file():
-        raise ValueError('Configure existing ProteinMPNN source containing protein_mpnn_utils.py')
-    spec = importlib.util.spec_from_file_location('workbench_native_proteinmpnn', source)
-    native = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(native)
     family = 'soluble_model_weights' if p['use_soluble_model'] else 'vanilla_model_weights'
     checkpoint_path = Path(settings.get('weights', '')) / family / (p['model_name'] + '.pt')
     if not checkpoint_path.is_file():
